@@ -1119,6 +1119,7 @@ build-iPhoneSimulator/
 /.yardoc/
 /_yardoc/
 /rdoc/
+/doc/*.pdf
 
 ## Environment normalization:
 /.bundle/
