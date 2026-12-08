@@ -10,41 +10,41 @@
 % ======================================================================
 % EDIT THESE:
 
-\cstechrepAuthorListTex{Vorname1 Nachname1, Vorname2 Nachname2, Vorname3 Nachname3, Vorname4 Nachname4,\\ Vorname5 Nachname5, Vorname6 Nachname6, and Christoph P.\ Neumann\,\orcidlink{0000-0002-5936-631X}}
-\cstechrepAuthorListBib{Vorname1 Nachname1 and Vorname2 Nachname2 and Vorname3 Nachname3 and Vorname4 Nachname4 and Vorname5 Nachname5 and Vorname6 Nachname6 and Christoph P. Neumann}
+\cstechrepSetAuthorListTex{Vorname1 Nachname1, Vorname2 Nachname2, Vorname3 Nachname3, Vorname4 Nachname4,\\ Vorname5 Nachname5, Vorname6 Nachname6, and Christoph P.\ Neumann\,\orcidlink{0000-0002-5936-631X}}
+\cstechrepSetAuthorListBib{Vorname1 Nachname1 and Vorname2 Nachname2 and Vorname3 Nachname3 and Vorname4 Nachname4 and Vorname5 Nachname5 and Vorname6 Nachname6 and Christoph P. Neumann}
 
 % Capitalization: https://capitalizemytitle.com/style/Chicago/
-\cstechrepTitleTex{CatchyName: A MEVN-based Cloud Application for Incidence Figures and Vaccination Progress}
+\cstechrepSetTitleTex{CatchyName: A MEVN-based Cloud Application for Incidence Figures and Vaccination Progress}
  % IF you need manual linebreaks in the titel, then clone the title without linebreaks for BibTeX:
-\cstechrepTitleBib{{\cstechrepTitleTex}}
+\cstechrepSetTitleBib{{\cstechrepTitleTex}}
 
-\cstechrepDepartment{CyberLytics\-/Lab at the Department of Electrical Engineering, Media, and Computer Science}
-%\cstechrepDepartment{CyberLytics\-/Lab an der Fakultät Elektrotechnik, Medien und Informatik} % DE
-\cstechrepInstitution{Ostbayerische Technische Hochschule Amberg\-/Weiden}
-\cstechrepAddress{Amberg, Germany}
-%\cstechrepAddress{Amberg, Deutschland} % DE
-\cstechrepType{Concept Paper}
-%\cstechrepType{Konzeptpapier} % DE
-\cstechrepYear{2024}
-\cstechrepMonth{3}
-\cstechrepNumber{CL-CP-\cstechrepYear{}-42}
-\cstechrepLang{english}  % en-US
-%\cstechrepLang{ngerman} % DE
+\cstechrepSetDepartment{CyberLytics\-/Lab at the Department of Electrical Engineering, Media, and Computer Science}
+%\cstechrepSetDepartment{CyberLytics\-/Lab an der Fakultät Elektrotechnik, Medien und Informatik} % DE
+\cstechrepSetInstitution{Ostbayerische Technische Hochschule Amberg\-/Weiden}
+\cstechrepSetAddress{Amberg, Germany}
+%\cstechrepSetAddress{Amberg, Deutschland} % DE
+\cstechrepSetType{Concept Paper}
+%\cstechrepSetType{Konzeptpapier} % DE
+\cstechrepSetYear{2025}
+\cstechrepSetMonth{3}
+\cstechrepSetNumber{CP-\cstechrepYear{}-99} % Report No. will be provided by editor prior to publishing
+\cstechrepSetLang{english}  % en-US
+%\cstechrepSetLang{ngerman} % DE
 
 % Special remark on babel/csquotes terminology in regard with US-vs-UK:
 % en-US  = [english]/[american]/[usenglish] (+ [canadian])
 % en-UK  =           [british] /[ukenglish] (+ [australian]) <OXFORD>
 % For cs-techrep (like ACM), the recommended english variant is en-US!
 
-% DO NOT DELETE THIS:
+% DO NOT DELETE AND DO NOT MODIDY THIS:
 \filecontentsForceExpansion|[] % force command expansion inside a filecontents* environment
 \begin{filecontents*}[overwrite]{selfref.bib}
     @TECHREPORT{selfref,
         author = {|cstechrepAuthorListBib},
         title  = {\cstechrepTitleBib},
         institution = {\cstechrepInstitution, \cstechrepDepartment},
-        type   = {\cstechrepType},
-        number = {\cstechrepNumber},
+        type   = {|cstechrepType},
+        number = {|cstechrepNumber},
         year   = {|cstechrepYear},
         month  = {|cstechrepMonth},
         langid  = {|cstechrepLang},

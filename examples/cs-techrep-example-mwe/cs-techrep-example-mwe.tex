@@ -1,25 +1,25 @@
 \PassOptionsToPackage{type=CC,modifier=by,version=4.0}{doclicense}
 \documentclass[conference,a4paper]{cs-techrep} % Optional: flushend or pbalance
-% The class iaria.cls loads biblatex/biber with correct IARIA settings
+% The class cs-techrep.cls loads biblatex/biber with correct settings
 % as well as a set of common packages (times, inputenc[utf8], fontenc[T1],
 % graphicx, xcolor, url, orcidlink, hyperref, extdash[shortcuts])
 \addbibresource{xampl.bib} % (xampl file provided by the BibTEX base files)
 % ======================================================================
 % EDIT THESE:
-\cstechrepAuthorListTex{Jane Smith and John Doe\,\orcidlink{0000-0002-1175-2668}}
-\cstechrepAuthorListBib{Jane Smith and John Doe}
+\cstechrepSetAuthorListTex{Jane Smith and John Doe\,\orcidlink{0000-0002-1175-2668}}
+\cstechrepSetAuthorListBib{Jane Smith and John Doe}
 % Capitalization: https://capitalizemytitle.com/style/Chicago/
-\cstechrepTitleTex{Minimal Working Example of a cs-techrep Paper}
+\cstechrepSetTitleTex{Minimal Working Example of a cs-techrep Paper}
  % IF you need manual linebreaks in the titel, then clone the title without linebreaks for BibTeX:
-\cstechrepTitleBib{{\cstechrepTitleTex}}
-\cstechrepDepartment{CyberLytics\-/Lab at the Department of Electrical Engineering, Media, and Computer Science}
-\cstechrepInstitution{Ostbayerische Technische Hochschule Amberg\-/Weiden}
-\cstechrepAddress{Amberg, Germany}
-\cstechrepType{Technical Report}
-\cstechrepYear{2024}
-\cstechrepMonth{3}
-\cstechrepNumber{CL-TR-\cstechrepYear{}-42}
-\cstechrepLang{english}  % en-US
+\cstechrepSetTitleBib{{\cstechrepTitleTex}}
+\cstechrepSetDepartment{CyberLytics\-/Lab at the Department of Electrical Engineering, Media, and Computer Science}
+\cstechrepSetInstitution{Ostbayerische Technische Hochschule Amberg\-/Weiden}
+\cstechrepSetAddress{Amberg, Germany}
+\cstechrepSetType{Technical Report}
+\cstechrepSetYear{2026}
+\cstechrepSetMonth{3}
+\cstechrepSetNumber{CL-TR-\cstechrepYear{}-42}
+\cstechrepSetLang{english}  % en-US
 % ======================================================================
 % DO NOT DELETE AND DO NOT MODIDY THIS:
 \filecontentsForceExpansion|[] % force command expansion inside a filecontents* environment
@@ -28,8 +28,8 @@
         author = {|cstechrepAuthorListBib},
         title  = {\cstechrepTitleBib},
         institution = {\cstechrepInstitution, \cstechrepDepartment},
-        type   = {\cstechrepType},
-        number = {\cstechrepNumber},
+        type   = {|cstechrepType},
+        number = {|cstechrepNumber},
         year   = {|cstechrepYear},
         month  = {|cstechrepMonth},
         langid  = {|cstechrepLang},
@@ -48,6 +48,8 @@ template; MWE; lorem ipsum.
 
 \section{Introduction}
 Here we go \cite{article-full}.
+With multi-cite \cite{article-full, inproceedings-full}.
+Three element multi-cite triggers cite compression \cite{article-full, inproceedings-full, book-full}.
 
 % ======== References =========
 \printbibliography[notcategory=selfref]

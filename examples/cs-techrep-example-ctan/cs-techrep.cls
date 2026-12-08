@@ -1,4 +1,4 @@
-%# Copyright (c) 2023-2025 Christoph P. Neumann,
+%# Copyright (c) 2023-2026 Christoph P. Neumann,
 %# Copyright (c) 2018-2021 Oliver Kopp
 %# Reference: https://latextemplates.github.io/
 
@@ -10,7 +10,7 @@
 
 \NeedsTeXFormat{LaTeX2e}
 
-\ProvidesClass{cs-techrep}[2025/03/30 TechReps in CS and SWE v0.7]
+\ProvidesClass{cs-techrep}[2026/02/24 TechReps in CS and SWE v0.9.1]
 
 % Define marker counter for options (counter are global in latex):
 
@@ -60,24 +60,42 @@
 % =======================
 % USER PROVIDED VARIABLES
 
+\RequirePackage{etoolbox}
+
 \makeatletter
 \newcommand*\DefcstechrepVar[1]{%
-\@namedef{cstechrep#1}##1{\global\@namedef{cstechrep#1}{##1}}}
+	\@namedef{cstechrep#1}{}% initialize
+	\@namedef{cstechrepSet#1}##1{%
+		\expandafter\gdef\csname cstechrep#1\endcsname{##1}}%
+}
 \makeatother
 
-\DefcstechrepVar{AuthorListTex}
-\DefcstechrepVar{AuthorListBib} % Use *and* as author separator!
+\DefcstechrepVar{AuthorListTex} % Use a comma ',' as author separator!
+\DefcstechrepVar{AuthorListBib} % Use the word "and" as author separator!
 \DefcstechrepVar{TitleTex}
 \DefcstechrepVar{TitleBib}
 \DefcstechrepVar{Department}  % e.g., Department of Computer Science
 \DefcstechrepVar{Institution} % e.g., OTH Amberg-Weiden
 \DefcstechrepVar{Address}     % e.g., Amberg, Germany
 \DefcstechrepVar{Type}        % e.g., Technical Report
-\DefcstechrepVar{Year}        % e.g., 2024
-\DefcstechrepVar{Title}
+\DefcstechrepVar{Year}        % e.g., 2025
 \DefcstechrepVar{Month}       % e.g., 10 (for October)
-\DefcstechrepVar{Number}      % e.g., CL-2024-42
+\DefcstechrepVar{Number}      % e.g., CL-TR-2024-42
 \DefcstechrepVar{Lang}        % e.g., english = en-US (or: ngerman = DE)
+
+%%% Default values (can be overriden):
+\cstechrepSetAuthorListTex{Vorname1 Nachname1, Vorname2 Nachname2, Vorname3 Nachname3, Vorname4 Nachname4,\\ Vorname5 Nachname5, Vorname6 Nachname6, and Christoph P.\ Neumann\,\orcidlink{0000-0002-5936-631X}}
+\cstechrepSetAuthorListBib{Vorname1 Nachname1 and Vorname2 Nachname2 and Vorname3 Nachname3 and Vorname4 Nachname4 and Vorname5 Nachname5 and Vorname6 Nachname6 and Christoph P. Neumann}
+% Capitalization: https://capitalizemytitle.com/style/Chicago/
+\cstechrepSetTitleTex{FancyName: The Cloud-Native Foo for Bar}
+\cstechrepSetTitleBib{{\cstechrepTitleTex}}
+\cstechrepSetDepartment{CyberLytics\-/Lab at the Department of Electrical Engineering, Media, and Computer Science}
+\cstechrepSetInstitution{Ostbayerische Technische Hochschule Amberg\-/Weiden}
+\cstechrepSetAddress{Amberg, Germany}
+\cstechrepSetType{Technical Report}
+\cstechrepSetNumber{TR-\cstechrepYear-99}
+\cstechrepSetLang{english}
+
 % =======================
 
 % backticks (`) are rendered as such in verbatim environments.
@@ -297,7 +315,7 @@
     %style=ieee,        % english only
     sorting=none,       % nty, nyt, nyvt, anyt, anyvt, ynt, ydnt, none, debug
     sortcites=false,
-    citestyle=numeric-comp, % BEWARE: ieee-comp would be preferred, but Overleaf does currently NOT support ieee-comp :-(
+    citestyle=numeric-comp, % BEWARE: ieee-comp would improve IEEE-style-compatibility, but ieee-comp has less support by older tex build environments
     bibstyle=numeric,
     backend=biber,
     bibencoding=utf8,   % = auto, utf8, ascii
@@ -306,7 +324,8 @@
     isbn=true,
     url=true,
     doi=true,
-    urldate=terse,      % = iso, year, short, long, terse
+    urldate=iso,        % = iso, iso8601, year, short, long, terse (terse is like iso/iso8601, but without leading word)
+    seconds=true,       % iso requires also seconds=true
     maxnames=5,         % max number of names in text ??
     minnames=1,         % min number of names in text ??
     maxbibnames=99,     % max number of names in bibliography
@@ -368,8 +387,7 @@
 \newcommand{\TODO}[1]{\todo[%
 linecolor=red,backgroundcolor=red!25,bordercolor=red]{#1}}
 
-% bring the table caption in the same line as label "Table I"
-\usepackage{etoolbox}
+% bring the table caption in the same line as label "Table I" (with etoolbox)
 \makeatletter
 \patchcmd{\@makecaption}
   {\\}

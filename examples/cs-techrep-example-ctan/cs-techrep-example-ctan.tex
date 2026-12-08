@@ -9,30 +9,24 @@
 % ======================================================================
 % EDIT THESE:
 
-\cstechrepAuthorListTex{Christoph P.\ Neumann\,\orcidlink{0000-0002-5936-631X}}
-% Team example:
-%\cstechrepAuthorListTex{Vorname1 Nachname1, Vorname2 Nachname2, Vorname3 Nachname3, Vorname4 Nachname4,\\ Vorname5 Nachname5, Vorname6 Nachname6, and Christoph P.\ Neumann\,\orcidlink{0000-0002-5936-631X}}
-\cstechrepAuthorListBib{Christoph P. Neumann}
-% Team example:
-%\cstechrepAuthorListBib{Vorname1 Nachname1 and Vorname2 Nachname2 and Vorname3 Nachname3 and Vorname4 Nachname4 and Vorname5 Nachname5 and Vorname6 Nachname6 and Christoph P. Neumann}
-
-% Capitalization: https://capitalizemytitle.com/style/Chicago/
-\cstechrepTitleTex{The cs-techrep \textsmaller{CTAN} Package and LaTeX Class Formatting Example: TechRep in Computer Science}
- % IF you need manual linebreaks in the titel, then clone the title without linebreaks for BibTeX:
-\cstechrepTitleBib{{\cstechrepTitleTex}}
-
-\cstechrepDepartment{CyberLytics\-/Lab at the Department of Electrical Engineering, Media, and Computer Science}
-%\cstechrepDepartment{CyberLytics\-/Lab an der Fakultät Elektrotechnik, Medien und Informatik} % DE
-\cstechrepInstitution{Ostbayerische Technische Hochschule Amberg\-/Weiden}
-\cstechrepAddress{Amberg, Germany}
-%\cstechrepAddress{Amberg, Deutschland} % DE
-\cstechrepType{Technical Report}
-%\cstechrepType{Technischer Bericht} % DE
-\cstechrepYear{2025} % CTAN
-\cstechrepMonth{03} % CTAN
-\cstechrepNumber{CL-TR-\cstechrepYear{}-99}
-\cstechrepLang{english}  % en-US
-%\cstechrepLang{ngerman} % DE
+\cstechrepSetAuthorListTex{Christoph P.\ Neumann\,\orcidlink{0000-0002-5936-631X}}
+\cstechrepSetAuthorListBib{Christoph P. Neumann}
+   % Capitalization: https://capitalizemytitle.com/style/Chicago/
+\cstechrepSetTitleTex{The cs-techrep \textsmaller{CTAN} Package and LaTeX Class Formatting Example: TechRep in Computer Science}
+   % IF you need manual linebreaks in the titel, then clone the title without linebreaks for BibTeX:
+%\cstechrepSetTitleBib{{\cstechrepTitleTex}}
+\cstechrepSetDepartment{CyberLytics\-/Lab at the Department of Electrical Engineering, Media, and Computer Science}
+%\cstechrepSetDepartment{CyberLytics\-/Lab an der Fakultät Elektrotechnik, Medien und Informatik} % DE
+\cstechrepSetInstitution{Ostbayerische Technische Hochschule Amberg\-/Weiden}
+\cstechrepSetAddress{Amberg, Germany}
+%\cstechrepSetAddress{Amberg, Deutschland} % DE
+\cstechrepSetType{Technical Report}
+%\cstechrepSetType{Technischer Bericht} % DE
+\cstechrepSetYear{2026} % CTAN
+\cstechrepSetMonth{02} % CTAN
+\cstechrepSetNumber{CS-TR-\cstechrepYear-00} % Report No. will be provided by editor prior to publishing
+\cstechrepSetLang{english}  % en-US
+%\cstechrepSetLang{ngerman} % DE
 
 % Special remark on babel/csquotes terminology in regard with US-vs-UK:
 % en-US  = [english]/[american]/[usenglish] (+ [canadian])
@@ -43,13 +37,13 @@
 \filecontentsForceExpansion|[] % force command expansion inside a filecontents* environment
 \begin{filecontents*}[overwrite]{selfref.bib}
     @TECHREPORT{selfref,
-        author = {|cstechrepAuthorListBib},
-        title  = {\cstechrepTitleBib},
+        author  = {|cstechrepAuthorListBib},
+        title   = {\cstechrepTitleBib},
         institution = {\cstechrepInstitution, \cstechrepDepartment},
-        type   = {\cstechrepType},
-        number = {\cstechrepNumber},
-        year   = {|cstechrepYear},
-        month  = {|cstechrepMonth},
+        type    = {|cstechrepType},
+        number  = {|cstechrepNumber},
+        year    = {|cstechrepYear},
+        month   = {|cstechrepMonth},
         langid  = {|cstechrepLang},
     }
 \end{filecontents*}
@@ -263,7 +257,7 @@ Check your raster images for appropriate quality!\}
 \{\,\faWarning{} You must not leave the bibliography blank! Add appropriate references to your related work.\}
 %
 %\vspace{\baselineskip}
-A selection of previous technical reports of the CyberLytics lab
+Previous technical reports of the CyberLytics lab
 %
 %
 %% INSTRUCTION: Remove the irrelevant ones and cite
@@ -271,37 +265,47 @@ A selection of previous technical reports of the CyberLytics lab
 %% level or that address the same domain.
 %% This listing is just as a stimulus:
 \cite{%
-%ModA-TR-2025WS-BDT-TeamRot-VoteVibe,%
-%ModA-TR-2025WS-BDT-TeamBlau-MuskMonitor,%
-%ModA-TR-2024SS-CCT-TeamGruen-CloudDice,%
-%ModA-TR-2024SS-BCN-TeamCyan-SkillIssue,%
-%ModA-TR-2024SS-BCN-TeamGelb-GoalGuru,%
-%ModA-TR-2024SS-BCN-TeamWeiss-InfluenzaConnect,%
-%ModA-TR-2024SS-BCN-TeamGruen-NanoVend,%
+ModA-TR-2025SS-BCN-TeamRot-TravelPlanner,%
+ModA-TR-2025SS-WAE-TeamGruen-DeepDiveClicker,%
+ModA-TR-2025SS-BCN-TeamBlau-GetraenkeIO,%
+ModA-TR-2025SS-BCN-TeamGelb-TicTacShoot,%
+ModA-TR-2025SS-BCN-TeamGruen-PlantPal,%
+ModA-TR-2025SS-BCN-TeamCyan-ArcaneClash,%
+ModA-TR-2025SS-WAE-TeamRot-SwingIt,%
+ModA-TR-2025SS-WAE-TeamWeiss-QuizzyWhizzy,%
+ModA-TR-2025SS-WAE-TeamGelb-SocialSpot,%
+ModA-TR-2025SS-WAE-TeamBlau-ShipBusters,%
+ModA-TR-2025WS-BDT-TeamRot-VoteVibe,%
+ModA-TR-2025WS-BDT-TeamBlau-MuskMonitor,%
+ModA-TR-2024SS-CCT-TeamGruen-CloudDice,%
+ModA-TR-2024SS-BCN-TeamCyan-SkillIssue,%
+ModA-TR-2024SS-BCN-TeamGelb-GoalGuru,%
+ModA-TR-2024SS-BCN-TeamWeiss-InfluenzaConnect,%
+ModA-TR-2024SS-BCN-TeamGruen-NanoVend,%
 ModA-TR-2024SS-BCN-TeamRot-StockSentinel,%
-%ModA-TR-2024SS-WAE-TeamCyan-Connect4IfYouCan,%
-%ModA-TR-2024SS-WAE-TeamWeiss-Geodingens,%
-%ModA-TR-2024SS-WAE-TeamGruen-MunchMunch,%
+ModA-TR-2024SS-WAE-TeamCyan-Connect4IfYouCan,%
+ModA-TR-2024SS-WAE-TeamWeiss-Geodingens,%
+ModA-TR-2024SS-WAE-TeamGruen-MunchMunch,%
 ModA-TR-2023SS-WAE-TeamWeiss-Neunerln,%
-%ModA-TR-2023SS-BDCC-TeamRot-CompVisPipeline,%
+ModA-TR-2023SS-BDCC-TeamRot-CompVisPipeline,%
 ModA-TR-2023SS-BDCC-TeamBlau-NauticalNonsense,%
-%ModA-TR-2023SS-BCN-TeamGruen-TorpedoTactics,%
+ModA-TR-2023SS-BCN-TeamGruen-TorpedoTactics,%
 ModA-TR-2023SS-BCN-TeamCyan-Stockbird,%
-%ModA-TR-2023SS-BCN-TeamBlau-FancyChess,%
+ModA-TR-2023SS-BCN-TeamBlau-FancyChess,%
 ModA-TR-2023WS-SWT-TeamRot-SGDb,%
-%ModA-TR-2023WS-SWT-TeamGruen-OPCUANetzwerk,%
+ModA-TR-2023WS-SWT-TeamGruen-OPCUANetzwerk,%
 ModA-TR-2022SS-WAE-TeamWeiss-WoIstMeinGeld,%
-%ModA-TR-2022SS-BDCC-TeamWeiss-TwitterDash,%
+ModA-TR-2022SS-BDCC-TeamWeiss-TwitterDash,%
 ModA-TR-2022SS-BDCC-TeamRot-Reddiment,%
-%ModA-TR-2022SS-BDCC-TeamGruen-ExplosionGuy,%
-%ModA-TR-2022SS-BDCC-TeamCyan-OTHWiki,%
-%ModA-TR-2022WS-SWT-TeamGruen-Graphvio,%
+ModA-TR-2022SS-BDCC-TeamGruen-ExplosionGuy,%
+ModA-TR-2022SS-BDCC-TeamCyan-OTHWiki,%
+ModA-TR-2022WS-SWT-TeamGruen-Graphvio,%
 ModA-TR-2021SS-WAE-TeamWeiss-CovidDashboard,%
 ModA-TR-2021SS-WAE-TeamRot-FireForceDefense,%
 ModA-TR-2021SS-WAE-TeamGruen-MedPlanner}
 %
 %
-is included as reference and further example.
+are included as reference and further example.
 
 % ======== References =========
 \printbibliography[notcategory=selfref]

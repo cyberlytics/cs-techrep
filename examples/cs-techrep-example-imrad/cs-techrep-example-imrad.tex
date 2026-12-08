@@ -9,38 +9,38 @@
 % ======================================================================
 % EDIT THESE:
 
-\cstechrepAuthorListTex{Vorname Nachname, Christoph P.\ Neumann\,\orcidlink{0000-0002-5936-631X}}
+\cstechrepSetAuthorListTex{Forename Surname, Christoph P.\ Neumann\,\orcidlink{0000-0002-5936-631X}}
 % for bibtex:
-\cstechrepAuthorListBib{Vorname Nachname and Christoph P. Neumann}
+\cstechrepSetAuthorListBib{Forename Surname and Christoph P. Neumann}
 
 % Capitalization: https://capitalizemytitle.com/style/Chicago/
-\cstechrepTitleTex{The cs-techrep \textsmaller{CTAN} Package and LaTeX Class Formatting Example: TechRep in Computer Science}
+\cstechrepSetTitleTex{The cs-techrep \textsmaller{CTAN} Package and LaTeX Class Formatting Example: TechRep in Computer Science}
  % IF you need manual linebreaks in the titel, then clone the title without linebreaks for BibTeX:
-\cstechrepTitleBib{{\cstechrepTitleTex}}
+\cstechrepSetTitleBib{{\cstechrepTitleTex}}
 
-\cstechrepDepartment{Department of Electrical Engineering, Media, and Computer Science}
-\cstechrepInstitution{Ostbayerische Technische Hochschule Amberg\-/Weiden}
-\cstechrepAddress{Amberg, Germany}
-\cstechrepType{Technical Report}
-\cstechrepYear{2025} % CTAN
-\cstechrepMonth{03} % CTAN
-\cstechrepNumber{SCWR-\cstechrepYear{}-99}
-\cstechrepLang{english}  % en-US
+\cstechrepSetDepartment{Department of Electrical Engineering, Media, and Computer Science}
+\cstechrepSetInstitution{Ostbayerische Technische Hochschule Amberg\-/Weiden}
+\cstechrepSetAddress{Amberg, Germany}
+\cstechrepSetType{Technical Report}
+\cstechrepSetYear{2025}
+\cstechrepSetMonth{03}
+%\cstechrepSetNumber{SCWR-\cstechrepYear{}-99} % Report No. will be provided by editor prior to publishing
+\cstechrepSetLang{english}  % en-US
 
 % Special remark on babel/csquotes terminology in regard with US-vs-UK:
 % en-US  = [english]/[american]/[usenglish] (+ [canadian])
 % en-UK  =           [british] /[ukenglish] (+ [australian]) <OXFORD>
 % For cs-techrep (like ACM), the recommended english variant is en-US!
 
-% DO NOT DELETE THIS:
+% DO NOT DELETE AND DO NOT MODIDY THIS:
 \filecontentsForceExpansion|[] % force command expansion inside a filecontents* environment
 \begin{filecontents*}[overwrite]{selfref.bib}
     @TECHREPORT{selfref,
         author = {|cstechrepAuthorListBib},
         title  = {\cstechrepTitleBib},
         institution = {\cstechrepInstitution, \cstechrepDepartment},
-        type   = {\cstechrepType},
-        number = {\cstechrepNumber},
+        type   = {|cstechrepType},
+        number = {|cstechrepNumber},
         year   = {|cstechrepYear},
         month  = {|cstechrepMonth},
         langid  = {|cstechrepLang},
@@ -147,7 +147,7 @@ Graphic exclamation marks highlight important remarks.
 template; lorem ipsum.
 \end{IEEEkeywords}
 
-\{\,\faWarning{}The abstract does neither mention a thesis in which context a technical report is written nor an institution or any other organizational aspects.
+\{\,\faWarning{} The abstract does neither mention a thesis in which context a technical report is written nor an institution or any other organizational aspects.
 It is a summary of the content of the technical report, thus, usually the objectives and architecture of a piece of software.
 Do NOT remove the abstract, this section is mandatory.
 Do NOT use special characters, symbols, or math in your title or abstract.
