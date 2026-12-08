@@ -1,0 +1,375 @@
+\documentclass{ltxdoc}
+
+\usepackage{url}
+\AtBeginDocument{\hypersetup{hidelinks}}
+
+\parskip1.0ex
+\parindent0.0ex
+
+\begin{document}
+\title{\textsf{cs-techrep}\\
+  Technical Reports in Computer Science and Software Engineering}
+\author{Christoph P.\ Neumann\\
+  \href{mailto:cyberpetaneuron@gmail.com}{\texttt{cyberpetaneuron@gmail.com}}}
+\date{Version 0.10.0 (2026-12-08)}
+\maketitle
+
+\begin{abstract}
+  The \textsf{cs-techrep} class provides a convenient environment for writing
+  technical reports in computer science and software engineering. The style
+  is adopted from IEEE. The class requires pdf\LaTeX{} together with
+  \textsf{biblatex} and \textsf{biber}; it does not support Xe\LaTeX{},
+  Lua\LaTeX{}, classic \textsf{BibTeX}, or \textsf{natbib}.
+\end{abstract}
+
+\tableofcontents
+
+\section{Installation}
+
+The \texttt{zip} or \texttt{tar.gz} archive contains
+\texttt{cs-techrep.ins} and \texttt{cs-techrep.dtx}. To extract the class
+files run
+
+\begin{verbatim}
+  $ latex cs-techrep.ins
+\end{verbatim}
+
+This writes all \LaTeX-specific files into the current directory. You can
+either use them for a single report project or integrate them into your
+\TeX\ installation.
+
+For a single project, simply copy the generated files into the project
+folder.
+
+For a system-wide installation, create the directory
+\texttt{tex/latex/cs-techrep} below your \TeX\ installation (for example
+below \texttt{/usr/share/texmf}), copy the files there, and refresh the file
+name database. With \TeX{} Live this is
+
+\begin{verbatim}
+  $ mktexlsr
+\end{verbatim}
+
+With MiKTeX run \texttt{initexmf --update-fndb} instead.
+
+Hint: the distribution contains a sample \textsf{docstrip} configuration in
+\texttt{docstrip.cfg} that distributes the files to their correct places
+inside a \TeX\ installation. Adapt it to your environment and rerun
+\texttt{latex cs-techrep.ins} to install the package.
+
+\section{Quick start}
+
+The archive \path{cs-techrep-example-ctan.zip} contains a complete,
+self-contained example. Unzip it and compile
+\path{cs-techrep-example-ctan.tex} to see the class in action. Further
+examples (IMRaD structure, double-blind review) are available in the source
+repository.
+
+A minimal document looks like this:
+
+\begin{verbatim}
+  \PassOptionsToPackage{type=CC,modifier=by,version=4.0}{doclicense}
+  \documentclass[conference,flushend]{cs-techrep}
+
+  \addbibresource{references.bib}
+
+  \cstechrepSetAuthorListTex{Forename Surname}
+  \cstechrepSetAuthorListBib{Forename Surname}
+  \cstechrepSetTitleTex{A Title}
+  \cstechrepSetTitleBib{{\cstechrepTitleTex}}
+  \cstechrepSetDepartment{Department of Computer Science}
+  \cstechrepSetInstitution{Example University}
+  \cstechrepSetAddress{City, Country}
+  \cstechrepSetType{Technical Report}
+  \cstechrepSetYear{2026}
+  \cstechrepSetNumber{TR-\cstechrepYear-01}
+  \cstechrepSetLang{english}
+
+  \begin{filecontents*}[overwrite]{selfref.bib}
+  @TECHREPORT{selfref,
+    author      = {Forename Surname},
+    title       = {A Title},
+    institution = {Example University, Department of Computer Science},
+    type        = {Technical Report},
+    number      = {TR-2026-01},
+    year        = {2026},
+    month       = {03},
+    langid      = {english}
+  }
+  \end{filecontents*}
+
+  \begin{document}
+  \maketitle
+
+  \begin{abstract}
+  ...
+  \end{abstract}
+
+  \begin{IEEEkeywords}
+  LaTeX, technical report, example
+  \end{IEEEkeywords}
+
+  \section{Introduction}
+  ...
+  \printbibliography[notcategory=selfref]
+  \end{document}
+\end{verbatim}
+
+Compile the document with
+
+\begin{verbatim}
+  $ pdflatex report
+  $ biber report
+  $ pdflatex report
+  $ pdflatex report
+\end{verbatim}
+
+\emph{Important:} the class ships lab-specific placeholder metadata, for
+example the author \texttt{Vorname1 Nachname1} and the title
+\emph{FancyName: The Cloud-Native Foo for Bar}.
+Always override these values before \verb|\maketitle|; otherwise the
+placeholders end up in your report. See Section~\ref{sec:metadata} for the
+list of setters.
+
+\section{Report metadata}
+\label{sec:metadata}
+
+All report metadata is set in the preamble with the following commands. They
+must be used before \verb|\maketitle|.
+
+\begin{itemize}
+\item \texttt{\textbackslash cstechrepSetAuthorListTex}\\
+  Authors as typeset on the title page. Separate authors with commas; the
+  list may contain line breaks and formatting such as
+  \verb|\orcidlink{...}|.
+\item \texttt{\textbackslash cstechrepSetAuthorListBib}\\
+  The same authors as a \textsf{BibTeX} name list, separated by the word
+  \texttt{and}. Used for the self-reference.
+\item \texttt{\textbackslash cstechrepSetTitleTex}\\
+  Title as typeset on the title page; may contain formatting and manual line
+  breaks.
+\item \texttt{\textbackslash cstechrepSetTitleBib}\\
+  Plain-text title for \textsf{BibTeX}. If the typeset title contains manual
+  line breaks, set it separately; otherwise reuse \verb|\cstechrepTitleTex|.
+\item \texttt{\textbackslash cstechrepSetDepartment}\\
+  Department, for example \texttt{Department of Computer Science}.
+\item \texttt{\textbackslash cstechrepSetInstitution}\\
+  Institution, for example \texttt{Example University}.
+\item \texttt{\textbackslash cstechrepSetAddress}\\
+  Location, for example \texttt{City, Country}.
+\item \texttt{\textbackslash cstechrepSetType}\\
+  Report type, for example \texttt{Technical Report}.
+\item \texttt{\textbackslash cstechrepSetYear}\\
+  Year. The value is also available as \verb|\cstechrepYear|, which is handy
+  in \verb|\cstechrepSetNumber|.
+\item \texttt{\textbackslash cstechrepSetMonth}\\
+  Month as a two-digit number. It is not used on the title page directly, but
+  the bundled template uses it for the month field of the self-reference.
+  The title page takes the month from that bibliography entry.
+\item \texttt{\textbackslash cstechrepSetNumber}\\
+  Report number, for example \texttt{TR-\textbackslash cstechrepYear-01}.
+\item \texttt{\textbackslash cstechrepSetLang}\\
+  Language identifier for the self-reference, for example \texttt{english}
+  or \texttt{ngerman}.
+\end{itemize}
+
+\section{Title page, license, and self-reference}
+
+The title page is generated from the metadata described above. Its footer
+contains the license and a citation hint:
+
+\begin{itemize}
+\item The license is provided by the \textsf{doclicense} package, which the
+  class loads. Choose the license before \verb|\documentclass|, for example
+  \begin{verbatim}
+  \PassOptionsToPackage{type=CC,modifier=by,version=4.0}{doclicense}
+  \documentclass{cs-techrep}
+  \end{verbatim}
+\item The citation hint prints \verb|\fullcite{selfref}|. The class therefore
+  adds \texttt{selfref.bib} itself (in \texttt{cs-techrep.cls}) and expects an
+  entry with the key \texttt{selfref}. Create that file in the preamble, as
+  shown in the quick-start example; a plain \texttt{@TECHREPORT} entry is
+  sufficient.
+\item The month shown on the title page is taken from the \texttt{month}
+  field of that entry, while the year comes from
+  \verb|\cstechrepSetYear|. Keep the two values consistent.
+\item Instead of hard-coding the entry, you can let the metadata fill it in:
+  the class provides \verb|\filecontentsForceExpansion|, which makes the
+  metadata macros expand inside a \texttt{filecontents*} environment. The
+  bundled \texttt{cs-techrep-example-ctan} uses this to generate
+  \texttt{selfref.bib} from the setters.
+\item The class excludes the self-reference from the reference list. End the
+  document with |\printbibliography| and the option |notcategory=selfref|,
+  as shown above.
+\end{itemize}
+
+Because the citation hint is generated from the metadata, it is anonymized
+automatically in double-blind mode.
+
+\section{Class options}
+
+The class \texttt{cs-techrep} supports the following options:
+
+\begin{itemize}
+\item |conference|    Passed to \textsf{IEEEtran}.
+\item |a4paper|       Passed to \textsf{IEEEtran}.
+\item |subfig|        Loads \textsf{subfig} with the class style settings.
+\item |subcaption|    Loads \textsf{subcaption} with the class style settings.
+\item |flushend|      Activates \textsf{flushend} (compatible with the arXiv
+                      build process).
+\item |pbalance|      Activates \textsf{pbalance} (incompatible with the arXiv
+                      build process).
+\item |double-blind|  Replaces the metadata with anonymous placeholders;
+                      aliases are |doubleblind| and |anonymous|.
+\item |onecolumn|     Accepted for compatibility and ignored.
+\end{itemize}
+
+All other options are passed to \textsf{IEEEtran}.
+
+\section{Double-blind review}
+
+The class option |double-blind| (aliases |doubleblind| and |anonymous|)
+replaces the author block and the institution metadata with anonymous
+placeholders. It also suppresses thanks footnotes and running headers, strips
+author-identifying PDF metadata, and anonymizes the citation hint in the
+title-page footer. Attempts to set identifying metadata after the class has
+been loaded are ignored in this mode.
+
+In the document body, use |\anonymize[replacement]{content}| to substitute
+sensitive content: in anonymous mode it prints the optional replacement (the
+default is ``Omitted for double-blind review''), otherwise it prints the
+content. The same source therefore compiles to both the anonymous and the
+camera-ready version.
+
+Do not reintroduce identifying information through a manual author block when
+anonymous mode is enabled. The switch |\ifdoubleblind| is available for
+conditional content. Anonymization is not automatic for everything:
+bibliography entries, figures, URLs, self-citations, and acknowledgments
+remain the author's responsibility. Use |\anonymize| for such content or
+remove it from the anonymous version.
+
+\section{Additional commands}
+
+The class defines a few convenience commands on top of \textsf{IEEEtran}:
+
+\begin{itemize}
+\item |\TODO{...}| typesets a margin note using \textsf{todonotes}.
+\item |\eg| and |\ie| expand to ``e.\,g.,'' and ``i.\,e.,''.
+\item |\toprule|, |\midrule|, and |\bottomrule| provide booktabs-style
+  rules without requiring the \textsf{booktabs} package.
+\item |\textsmaller{...}| (from \textsf{relsize}) reduces the font size
+  locally, for example in titles.
+\end{itemize}
+
+\section{Two-column balancing on the last page}
+
+\textsf{flushend} is recommended because it works within the arXiv automated
+build process. It has a major incompatibility with the \textsf{lineno}
+package, which is, for example, loaded transitively by \textsf{mindflow}. If
+\textsf{flushend} has no effect, check whether one of your packages loads
+\textsf{lineno}. In that case you will usually have to switch to
+\textsf{pbalance}. \textsf{pbalance} works well and is broadly compatible,
+but it has no effect within the arXiv automated build process.
+
+If you need \textsf{lineno} and also intend to upload to arXiv, we recommend
+doing without two-column balancing on the last page and staying away from
+both \textsf{flushend} and \textsf{pbalance}. This ensures that the report is
+laid out identically in the initial publication and in a later arXiv upload.
+
+The two packages also differ in how they handle footnotes on the last page.
+\textsf{flushend} produces a decent result, whereas the result of
+\textsf{pbalance} is hard to predict. Avoid footnotes on the last page; if
+you absolutely need them, consider doing without two-column balancing.
+
+\section{Subfigures and captions}
+
+Both \textsf{subfig} and \textsf{subcaption} can be used, but they are not
+compatible with each other and only one of them can be loaded. The class
+provides the |subfig| and |subcaption| options to load them with suitable
+style settings.
+
+Table and figure captions are configured with the \textsf{caption} package
+(table captions above, figure captions below, both centered), and their
+placement is controlled by \textsf{floatrow}. The class loads both packages,
+so no additional configuration is required.
+
+\section{Citation style}
+
+The class loads \textsf{biblatex} with \texttt{backend=biber},
+\texttt{citestyle=numeric-comp}, and \texttt{bibstyle=numeric}. Compressed
+citations therefore appear as ``[1-3]''. This differs slightly from the IARIA
+convention ``[1]-[3]''; if you need the exact IARIA form, use the
+\textsf{iaria} class instead.
+
+Use |\addbibresource| for your bibliography databases. At the end of the
+document, add the option |notcategory=selfref| to |\printbibliography| so
+that the self-reference does not appear in the reference list.
+
+\section{Requirements}
+
+The class loads the following packages; they must be available in your
+installation.
+
+\begin{itemize}
+\item \textsf{IEEEtran}
+\item \textsf{acronym}
+\item \textsf{afterpage}
+\item \textsf{amsfonts}, \textsf{amsmath}, \textsf{amssymb}
+\item \textsf{babel}
+\item \textsf{biblatex}
+\item \textsf{ccicons}
+\item \textsf{cleveref}
+\item \textsf{csquotes}
+\item \textsf{diagbox}
+\item \textsf{doclicense}
+\item \textsf{etoolbox}
+\item \textsf{extdash}
+\item \textsf{floatrow}
+\item \textsf{flushend} (only with the |flushend| option)
+\item \textsf{fontenc}
+\item \textsf{graphicx}
+\item \textsf{hypcap}
+\item \textsf{hyperref}
+\item \textsf{inputenc}
+\item \textsf{lipsum}
+\item \textsf{listings}
+\item \textsf{lmodern}
+\item \textsf{lscape}
+\item \textsf{microtype}
+\item \textsf{newtxtt}
+\item \textsf{orcidlink}
+\item \textsf{paralist}
+\item \textsf{pbalance} (only with the |pbalance| option)
+\item \textsf{pdflscape}
+\item \textsf{relsize}
+\item \textsf{siunitx}
+\item \textsf{stfloats}
+\item \textsf{subcaption} (only with the |subcaption| option)
+\item \textsf{subfig} (only with the |subfig| option)
+\item \textsf{tabularx}
+\item \textsf{tcolorbox}
+\item \textsf{times}
+\item \textsf{todonotes}
+\item \textsf{upquote}
+\item \textsf{url}
+\item \textsf{xcolor}
+\item \textsf{xspace}
+\end{itemize}
+
+The bundled example templates additionally use \textsf{fontawesome},
+\textsf{forest}, and \textsf{xurl}; these are not required by the class
+itself. The class provides \verb|\toprule|, \verb|\midrule|, and
+\verb|\bottomrule|, so \textsf{booktabs} is not needed.
+
+\section{License, maintenance, and feedback}
+
+This work may be distributed and/or modified under the conditions of the
+\LaTeX{} Project Public License, version 1.3c or later. The maintenance
+status is ``maintained''. The full license text is part of the distribution
+(\texttt{LICENSE}) and is available at
+\url{https://www.latex-project.org/lppl.txt}.
+
+The source repository is \url{https://github.com/cyberlytics/cs-techrep};
+please report problems and suggestions there.
+
+\end{document}
