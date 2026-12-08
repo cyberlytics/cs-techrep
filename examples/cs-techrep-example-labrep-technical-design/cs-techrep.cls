@@ -10,7 +10,7 @@
 
 \NeedsTeXFormat{LaTeX2e}
 
-\ProvidesClass{cs-techrep}[2026/02/24 TechReps in CS and SWE v0.9.1]
+\ProvidesClass{cs-techrep}[2026/12/08 TechReps in CS and SWE v0.10.0]
 
 % Define marker counter for options (counter are global in latex):
 
@@ -18,6 +18,7 @@
 \newcounter{cstechrep@subcaptiontracker}
 \newcounter{cstechrep@pbalancetracker}
 \newcounter{cstechrep@flushendtracker}
+\newcounter{cstechrep@doubleblindtracker}
 
 % Declare options:
 
@@ -41,6 +42,14 @@
   \setcounter{cstechrep@flushendtracker}{1}
   \typeout{cs-techrep class: flushend option is set.}
 }
+
+\DeclareOption{double-blind}{
+  \setcounter{cstechrep@doubleblindtracker}{1}
+  \typeout{cs-techrep class: double-blind option is set.}
+}
+% synonymous:
+\DeclareOption{doubleblind}{\ExecuteOptions{double-blind}}
+\DeclareOption{anonymous}{\ExecuteOptions{double-blind}}
 
 % We'll pass any document class options along to the underlying class
 % (recommended IEEE options: conference,a4paper)
@@ -93,6 +102,7 @@
 \cstechrepSetInstitution{Ostbayerische Technische Hochschule Amberg\-/Weiden}
 \cstechrepSetAddress{Amberg, Germany}
 \cstechrepSetType{Technical Report}
+\cstechrepSetYear{\the\year}
 \cstechrepSetNumber{TR-\cstechrepYear-99}
 \cstechrepSetLang{english}
 
@@ -364,7 +374,7 @@
 
 % Enable hyperlinked author names in the case of \textcite
 % Source: https://tex.stackexchange.com/a/76075/9075
-\RequirePackage{etoolbox}
+% etoolbox is already required at the metadata layer; no second load needed.
 \makeatletter
 \patchcmd{\NAT@test}{\else \NAT@nm}{\else \NAT@hyper@{\NAT@nm}}{}{}
 \makeatother
@@ -445,7 +455,7 @@ linecolor=red,backgroundcolor=red!25,bordercolor=red]{#1}}
 \defineshorthand{"'}{\closeautoquote}
 
 % amsmath must be loaded before cleveref
-\usepackage{amsmath,amssymb,amsfonts}
+\RequirePackage{amsmath,amssymb,amsfonts}
 
 % Extensions for references inside the document (\cref{fig:sample}, ...)
 % Enable usage \cref{...} and \Cref{...} instead of \ref:
@@ -550,6 +560,55 @@ linecolor=red,backgroundcolor=red!25,bordercolor=red]{#1}}
   }
 }
 \makeatother
+
+% ========================================================
+% Double-blind submission support:
+\newif\ifdoubleblind
+\ifnum\value{cstechrep@doubleblindtracker}=1
+  \doubleblindtrue
+  % Replace report metadata with standardized anonymous placeholders.
+  % This also anonymizes the generated self-reference and, thus, the
+  % citation advice in the title-page footer.
+  \cstechrepSetAuthorListTex{Anonymous Authors}
+  \cstechrepSetAuthorListBib{Anonymous Authors}
+  \cstechrepSetDepartment{Anonymous Affiliation}
+  \cstechrepSetInstitution{Anonymous Institution}
+  \cstechrepSetAddress{Anonymous Location}
+  % Ignore later attempts to restore identifying metadata.
+  \renewcommand{\cstechrepSetAuthorListTex}[1]{}
+  \renewcommand{\cstechrepSetAuthorListBib}[1]{}
+  \renewcommand{\cstechrepSetDepartment}[1]{}
+  \renewcommand{\cstechrepSetInstitution}[1]{}
+  \renewcommand{\cstechrepSetAddress}[1]{}
+  \makeatletter
+  % Replace author block with standardized anonymous placeholder
+  \renewcommand{\author}[1]{%
+    \gdef\@author{%
+      \IEEEauthorblockN{Anonymous Authors}%
+      \IEEEauthorblockA{\textit{Anonymous Affiliation}\\
+      Anonymous Location\\
+      Email: anonymous@example.com}%
+    }%
+  }
+  % Suppress thanks footnotes and running headers
+  \renewcommand{\thanks}[1]{}
+  \renewcommand{\markboth}[2]{}
+  % Strip PDF metadata
+  \AtBeginDocument{%
+    \hypersetup{%
+      pdfauthor={Anonymous},%
+      pdfsubject={},%
+      pdfkeywords={}%
+    }%
+  }%
+  \makeatother
+  % Convenience macro for conditional anonymization in document body
+  \newcommand{\anonymize}[2][Omitted for double-blind review]{#1}
+\else
+  \doubleblindfalse
+  \newcommand{\anonymize}[2][Omitted for double-blind review]{#2}
+\fi
+% ========================================================
 
 \title{\cstechrepTitleTex}
 

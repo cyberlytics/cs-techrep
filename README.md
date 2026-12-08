@@ -6,6 +6,10 @@ This repository hosts the source code for the [CTAN](https://ctan.org/) package 
 
 This package provides a class for the creation of technical reports in computer science and software engineering. The style is a two-column format similar to IEEE. It is intended for lab reports and provides a beginner-friendly template example.
 
+The class ships lab-specific default metadata (author list, department, institution, and address). Users outside the originating lab should override these values with the `\cstechrepSet...` commands before `\maketitle`.
+
+The class option `double-blind` (aliases: `doubleblind`, `anonymous`) replaces author and institution metadata with anonymous placeholders and provides `\anonymize` for inline redaction in review copies.
+
 
 DISCLAIMER: The cs-techrep class requires latex/pdflatex in combination with biblatex using a biber backend. This cs-techrep class does not support XeLaTeX or LuaTeX nor legacy bibtex or natbib.
 

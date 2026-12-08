@@ -1,15 +1,26 @@
+%# Copyright (c) 2023-2026 Christoph P. Neumann,
+%# Copyright (c) 2018-2021 Oliver Kopp
+%# Reference: https://latextemplates.github.io/
 
+% !TeX spellcheck = en-US
+% LTeX: language=en-US
+% !TeX encoding = utf8
+% !TeX program = pdflatex
+% !BIB program = biblatex / biber
 
 \NeedsTeXFormat{LaTeX2e}
 
-\ProvidesClass{cs-techrep}[2026/02/24 TechReps in CS and SWE v0.9.1]
+\ProvidesClass{cs-techrep}[2026/12/08 TechReps in CS and SWE v0.10.0]
 
+% Define marker counter for options (counter are global in latex):
 
 \newcounter{cstechrep@subfigtracker}
 \newcounter{cstechrep@subcaptiontracker}
 \newcounter{cstechrep@pbalancetracker}
 \newcounter{cstechrep@flushendtracker}
+\newcounter{cstechrep@doubleblindtracker}
 
+% Declare options:
 
 \DeclareOption{subfig}{
   \setcounter{cstechrep@subfigtracker}{1}
@@ -20,6 +31,7 @@
   \typeout{cs-techrep class: subcaption option is set (use subfigure command).}
 }
 
+% IEEE option onecolumn will be ignored
 \DeclareOption{onecolumn}{\OptionNotUsed}
 
 \DeclareOption{pbalance}{
@@ -31,57 +43,136 @@
   \typeout{cs-techrep class: flushend option is set.}
 }
 
+\DeclareOption{double-blind}{
+  \setcounter{cstechrep@doubleblindtracker}{1}
+  \typeout{cs-techrep class: double-blind option is set.}
+}
+% synonymous:
+\DeclareOption{doubleblind}{\ExecuteOptions{double-blind}}
+\DeclareOption{anonymous}{\ExecuteOptions{double-blind}}
+
+% We'll pass any document class options along to the underlying class
+% (recommended IEEE options: conference,a4paper)
 \DeclareOption*{%
   \PassOptionsToClass{\CurrentOption}{IEEEtran}
 }
 
+% Now we'll execute any options passed in
 \ProcessOptions\relax
 
+% Instead of defining each and every little detail required to create a new
+% document class, you can base your class on an existing document class.
 \LoadClass{IEEEtran}
 
+% This template has been tested with IEEEtran of 2015.
 
+% =======================
+% USER PROVIDED VARIABLES
+
+\RequirePackage{etoolbox}
 
 \makeatletter
 \newcommand*\DefcstechrepVar[1]{%
-\@namedef{cstechrep#1}##1{\global\@namedef{cstechrep#1}{##1}}}
+	\@namedef{cstechrep#1}{}% initialize
+	\@namedef{cstechrepSet#1}##1{%
+		\expandafter\gdef\csname cstechrep#1\endcsname{##1}}%
+}
 \makeatother
 
-\DefcstechrepVar{AuthorListTex}
-\DefcstechrepVar{AuthorListBib} % Use *and* as author separator!
+\DefcstechrepVar{AuthorListTex} % Use a comma ',' as author separator!
+\DefcstechrepVar{AuthorListBib} % Use the word "and" as author separator!
 \DefcstechrepVar{TitleTex}
 \DefcstechrepVar{TitleBib}
 \DefcstechrepVar{Department}  % e.g., Department of Computer Science
 \DefcstechrepVar{Institution} % e.g., OTH Amberg-Weiden
 \DefcstechrepVar{Address}     % e.g., Amberg, Germany
 \DefcstechrepVar{Type}        % e.g., Technical Report
-\DefcstechrepVar{Year}        % e.g., 2024
-\DefcstechrepVar{Title}
+\DefcstechrepVar{Year}        % e.g., 2025
 \DefcstechrepVar{Month}       % e.g., 10 (for October)
-\DefcstechrepVar{Number}      % e.g., CL-2024-42
+\DefcstechrepVar{Number}      % e.g., CL-TR-2024-42
 \DefcstechrepVar{Lang}        % e.g., english = en-US (or: ngerman = DE)
 
+%%% Default values (can be overriden):
+\cstechrepSetAuthorListTex{Vorname1 Nachname1, Vorname2 Nachname2, Vorname3 Nachname3, Vorname4 Nachname4,\\ Vorname5 Nachname5, Vorname6 Nachname6, and Christoph P.\ Neumann\,\orcidlink{0000-0002-5936-631X}}
+\cstechrepSetAuthorListBib{Vorname1 Nachname1 and Vorname2 Nachname2 and Vorname3 Nachname3 and Vorname4 Nachname4 and Vorname5 Nachname5 and Vorname6 Nachname6 and Christoph P. Neumann}
+% Capitalization: https://capitalizemytitle.com/style/Chicago/
+\cstechrepSetTitleTex{FancyName: The Cloud-Native Foo for Bar}
+\cstechrepSetTitleBib{{\cstechrepTitleTex}}
+\cstechrepSetDepartment{CyberLytics\-/Lab at the Department of Electrical Engineering, Media, and Computer Science}
+\cstechrepSetInstitution{Ostbayerische Technische Hochschule Amberg\-/Weiden}
+\cstechrepSetAddress{Amberg, Germany}
+\cstechrepSetType{Technical Report}
+\cstechrepSetYear{\the\year}
+\cstechrepSetNumber{TR-\cstechrepYear-99}
+\cstechrepSetLang{english}
+
+% =======================
+
+% backticks (`) are rendered as such in verbatim environments.
+% See following links for details:
+%   - https://tex.stackexchange.com/a/341057/9075
+%   - https://tex.stackexchange.com/a/47451/9075
+%   - https://tex.stackexchange.com/a/166791/9075
 \RequirePackage{upquote}
 
+% Set English as language and allow to write hyphenated"=words
+%
+% Even though `american`, `english` and `usenglish` are synonyms
+% for babel package (according to 
+% https://tex.stackexchange.com/questions/12775/babel-english-american-usenglish),
+% the llncs document class is prepared to avoid the overriding of certain 
+% names (such as "Abstract." -> "Abstract" or "Fig." -> "Figure")
+% when using `english`, but not when using the other 2.
+% english has to go last to set it as default language
 \RequirePackage[ngerman,main=english]{babel}
+%
+% Hint by http://tex.stackexchange.com/a/321066/9075 -> enable "= as dashes
 \addto\extrasenglish{\languageshorthands{ngerman}\useshorthands{"}}
 
+% CM variant with scalable font
+% (to prevent "pdfTeX error (font expansion):
+% auto expansion is only possible with scalable")
 \RequirePackage{lmodern}
+% Times New Roman, because IEEE is based on Times (and not CM/lmodern),
+% however, package times is not a scalable font, thus, lmodern is required
+% additionally and must be loaded before times.
 \RequirePackage{times}
 
+% Links behave as they should. Enables "\url{...}" for URL typesettings.
+% Allow URL breaks also at a hyphen, even though it might be confusing:
+% Is the "-" part of the address or just a hyphen?
+% See https://tex.stackexchange.com/a/3034/9075.
 \RequirePackage[hyphens]{url}
 
+% When activated, use text font as url font, not the monospaced one.
+% For all options see https://tex.stackexchange.com/a/261435/9075.
+% \urlstyle{same}
 
+% Improve wrapping of URLs - hint by http://tex.stackexchange.com/a/10419/9075
 \makeatletter
 \g@addto@macro{\UrlBreaks}{\UrlOrds}
 \makeatother
 
+% nicer // - solution by http://tex.stackexchange.com/a/98470/9075
+% DO NOT ACTIVATE -> prevents line breaks
+%\makeatletter
+%\def\Url@twoslashes{\mathchar`\/\@ifnextchar/{\kern-.2em}{}}
+%\g@addto@macro\UrlSpecials{\do\/{\Url@twoslashes}}
+%\makeatother
 
+% use nicer font for code
 \RequirePackage[zerostyle=b,scaled=.75]{newtxtt}
 
+% inputenc must be loaded before biblatex
 \RequirePackage[utf8]{inputenc}
 
+% Has to be loaded AFTER any font packages.
+% See https://tex.stackexchange.com/a/2869/9075.
 \RequirePackage[T1]{fontenc}
 
+
+% Character protrusion and font expansion.
+% See http://www.ctan.org/tex-archive/macros/latex/contrib/microtype/
 \RequirePackage[
   babel=true, % Enable language-specific kerning
   expansion=alltext,
@@ -93,12 +184,19 @@
         % this option only makes a difference if "pros" use the draft mode.
 ]{microtype}
 
+% \texttt{test -- test} keeps the "--" as "--" 
+% (and does not convert it to an en dash)
 \DisableLigatures{encoding = T1, family = tt* }
 
 \RequirePackage{graphicx}
 
+% Creative Commons
 \RequirePackage{ccicons}
 
+% Diagonal lines in a table
+% http://tex.stackexchange.com/questions/17745/diagonal-lines-in-table-cell
+% Slashbox is not available in texlive (due to licensing)
+% and also gives bad results. Thus, we use diagbox
 \RequirePackage{diagbox}
 
 \RequirePackage[cmyk, table]{xcolor}
@@ -107,12 +205,15 @@
 
 \RequirePackage[nolist,smaller]{acronym}
 
+% Code Listings
 \RequirePackage{listings}
 
 \definecolor{eclipseStrings}{RGB}{42,0.0,255}
 \definecolor{eclipseKeywords}{RGB}{127,0,85}
 \colorlet{numb}{magenta!60!black}
 
+% JSON definition
+% Source: https://tex.stackexchange.com/a/433961/9075
 
 \lstdefinelanguage{json}{
   basicstyle=\normalfont\ttfamily,
@@ -181,6 +282,9 @@
   captionpos=b
 }
 
+% Enable Umlauts when using \lstinputputlisting.
+% See https://stackoverflow.com/a/29260603/873282 für details.
+% listingsutf8 did not work in June 2020.
 \lstset{literate=
   {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
   {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
@@ -196,20 +300,32 @@
   {ç}{{\c c}}1 {Ç}{{\c C}}1 {ø}{{\o}}1 {å}{{\r a}}1 {Å}{{\r A}}1
 }
 
+% Allows for column type X
+% In tabularx environment, e.g., \begin{tabularx}{\textwidth}{lX}
 \RequirePackage{tabularx}
+% Definition of booktabs commands (\toprule, \midrule, \bottomrule)
+% without booktabs package:
+% (However, the smallskip still breaks vertical lines!)
 \newcommand{\toprule}{\hline\noalign{\smallskip}}
 \newcommand{\midrule}{\noalign{\smallskip}\hline\noalign{\smallskip}}
 \newcommand{\bottomrule}{\noalign{\smallskip}\hline}
 
+% Extended enumerate, such as \begin{compactenum}
 \RequirePackage[alwaysadjust]{paralist}
 
+% Read: Is there a disadvantage to using natbib=true with biblatex?
+% https://tex.stackexchange.com/questions/149313
+% /is-there-a-disadvantage-to-using-natbib-true-with-biblatex
+% Substitutions:
+% Natbib \textcite = biblatex \textcite 
+% Natbib \citep = biblatex \parencite
 
 \RequirePackage[
     defernumbers=true,  % required due to self-cite
     %style=ieee,        % english only
     sorting=none,       % nty, nyt, nyvt, anyt, anyvt, ynt, ydnt, none, debug
     sortcites=false,
-    citestyle=numeric-comp, % BEWARE: ieee-comp would be preferred, but Overleaf does currently NOT support ieee-comp :-(
+    citestyle=numeric-comp, % BEWARE: ieee-comp would improve IEEE-style-compatibility, but ieee-comp has less support by older tex build environments
     bibstyle=numeric,
     backend=biber,
     bibencoding=utf8,   % = auto, utf8, ascii
@@ -218,7 +334,8 @@
     isbn=true,
     url=true,
     doi=true,
-    urldate=terse,      % = iso, year, short, long, terse
+    urldate=iso,        % = iso, iso8601, year, short, long, terse (terse is like iso/iso8601, but without leading word)
+    seconds=true,       % iso requires also seconds=true
     maxnames=5,         % max number of names in text ??
     minnames=1,         % min number of names in text ??
     maxbibnames=99,     % max number of names in bibliography
@@ -230,20 +347,34 @@
     autolang=other
 ]{biblatex}
 
+% Due to applied option defernumbers=true:
+% Prevent citations in the references are being numbered as '0' in ArXiv
+% https://tex.stackexchange.com/questions/463556
+% /all-the-citations-in-the-references-are-being-numbered-as-0-in-arxiv-while-upl
 \makeatletter
 \let\blx@rerun@biber\relax
 \makeatother
 
+% selfref.bib needs to be generated, containing a bibentry with key selfref
 \addbibresource{selfref.bib}
 \DeclareBibliographyCategory{selfref}
 \addtocategory{selfref}{selfref}
+% How to use: \printbibliography[notcategory=selfref]
 
+% Same fontsize as without natbib
 \renewcommand{\bibfont}{\normalfont\small}
 
+% Zotero generates wrong language fields with wrong "en"
+% instead of correct "english" option, thus, despite
+% default biblatex clearlang, the "en" will incorrectly
+% be printed out, even in english papers.
+% Make "en" equivalent to "english" and/or its derivatives:
 \DeclareRedundantLanguages{en}{english,american,british,
   canadian,australian,newzealand,USenglish,UKenglish}
 
-\RequirePackage{etoolbox}
+% Enable hyperlinked author names in the case of \textcite
+% Source: https://tex.stackexchange.com/a/76075/9075
+% etoolbox is already required at the metadata layer; no second load needed.
 \makeatletter
 \patchcmd{\NAT@test}{\else \NAT@nm}{\else \NAT@hyper@{\NAT@nm}}{}{}
 \makeatother
@@ -266,7 +397,7 @@
 \newcommand{\TODO}[1]{\todo[%
 linecolor=red,backgroundcolor=red!25,bordercolor=red]{#1}}
 
-\usepackage{etoolbox}
+% bring the table caption in the same line as label "Table I" (with etoolbox)
 \makeatletter
 \patchcmd{\@makecaption}
   {\\}
@@ -275,18 +406,31 @@ linecolor=red,backgroundcolor=red!25,bordercolor=red]{#1}}
   {}
 \makeatother
 
+% For controlling the placement of the captions
+% (table: top | figure: bottom), the package caption
+% recommends to use package floatrow:
+% (Without foatrom, the positioning is determined by
+%  the textual (!) position of command \label in relation to
+%  includegraphics/begin-tabular; a well-known latex aspect.)
 \RequirePackage{floatrow}
 \floatsetup[table]{capposition=top,captionskip=5pt}
 \floatsetup[figure]{capposition=bottom,captionskip=8pt}
 
+% Put footnotes below floats
+% Source: https://tex.stackexchange.com/a/32993/9075
+% and allow floats in a twocolumn document with [t] or [b]
 \RequirePackage{stfloats}
 \fnbelowfloat
 
 \RequirePackage[group-minimum-digits=4,per-mode=fraction]{siunitx}
 \addto\extrasgerman{\sisetup{locale = DE}}
 
+% Enable that parameters of \cref{}, \ref{}, \cite{}, ...
+% are linked so that a reader can click on the number
+% and jump to the target in the document
 \RequirePackage{hyperref}
 
+% Enable hyperref without colors and without bookmarks
 \hypersetup{
   hidelinks,
   colorlinks=true,
@@ -295,17 +439,35 @@ linecolor=red,backgroundcolor=red!25,bordercolor=red]{#1}}
   breaklinks=true
 }
 
+% Enable correct jumping to figures when referencing
 \RequirePackage[all]{hypcap}
 
 \RequirePackage{orcidlink}
 
+% For easy quotations: \enquote{text}
+% This package is very smart when nesting is applied,
+% otherwise textcmds (see below) provides a shorter command
 \RequirePackage[autostyle=true]{csquotes}
 
+% Enable using "`quote"'
+% See: https://tex.stackexchange.com/a/150954/9075
 \defineshorthand{"`}{\openautoquote}
 \defineshorthand{"'}{\closeautoquote}
 
-\usepackage{amsmath,amssymb,amsfonts}
+% amsmath must be loaded before cleveref
+\RequirePackage{amsmath,amssymb,amsfonts}
 
+% Extensions for references inside the document (\cref{fig:sample}, ...)
+% Enable usage \cref{...} and \Cref{...} instead of \ref:
+% Type of reference included in the link.
+% That means, "Figure 5" is a full link instead of just "5".
+% !! Underlying rules for "capitalize" and "noabbrev": APA style
+% http://www.sagepub.com/upm-data/27160_APA_Style.pdf
+% Use a capital letter "S" when saying "In Section 2, we..."
+% Don't use capital letters when saying "There are four sections, ..."
+% Capitalize when figure is followed by a number, e.g., "In Figure 3, we...."
+% Don't use when no number follows, e.g., "The two figures ..."
+% (Please notice: CMOS would prefer lower letters, in contrast to APA.)
 \RequirePackage[capitalise,nameinlink,noabbrev]{cleveref}
 
 \crefname{listing}{Listing}{Listings}
@@ -318,6 +480,9 @@ linecolor=red,backgroundcolor=red!25,bordercolor=red]{#1}}
 \RequirePackage{tcolorbox}
 \tcbuselibrary{listings}
 
+%introduce \powerset
+% See: http://matheplanet.com/matheplanet/nuke/
+% html/viewtopic.php?topic=136492&post_id=997377
 \DeclareFontFamily{U}{MnSymbolC}{}
 \DeclareSymbolFont{MnSyC}{U}{MnSymbolC}{m}{n}
 \DeclareFontShape{U}{MnSymbolC}{m}{n}{
@@ -332,13 +497,22 @@ linecolor=red,backgroundcolor=red!25,bordercolor=red]{#1}}
 \DeclareMathSymbol{\powerset}{\mathord}{MnSyC}{180}
 
 \RequirePackage{xspace}
+%\newcommand{\eg}{e.\,g.,\xspace}
+%\newcommand{\ie}{i.\,e.,\xspace}
 \newcommand{\eg}{e.\,g.,\ }
 \newcommand{\ie}{i.\,e.,\ }
 
+% Enable hyphenation at other places as the dash.
+% Example: application\hydash specific
 \makeatletter
 \newcommand{\hydash}{\penalty\@M-\hskip\z@skip}
+% Definition of "=
+% See: http://mirror.ctan.org/macros/latex
+% /contrib/babel-contrib/german/ngermanb.dtx
 \makeatother
 
+% Enable copy and paste of text from the PDF
+% Only required for pdflatex. It "just works" in the case of lualatex.
 \input glyphtounicode
 \pdfgentounicode=1
 
@@ -346,8 +520,12 @@ linecolor=red,backgroundcolor=red!25,bordercolor=red]{#1}}
 \RequirePackage{pdflscape}
 \RequirePackage{afterpage}
 
+% requires, e.g., \PassOptionsToPackage{
+% type=CC,modifier=by,version=4.0}{doclicense} before \documentclass
 \RequirePackage[hyperxmp=false,lang=English]{doclicense}
 
+% Improve wrapping of URLs
+% See: http://tex.stackexchange.com/a/10419/9075
 \makeatletter
 \def\ps@IEEEtitlepagestyle{
   \def\@oddfoot{\mycopyrightnotice}
@@ -369,6 +547,9 @@ linecolor=red,backgroundcolor=red!25,bordercolor=red]{#1}}
 \makeatother
 
 \makeatletter
+% allows for forcing command expansion inside a filecontents* environment
+% (cf. https://tex.stackexchange.com/questions/534035
+% /macros-commands-inside-a-filecontents-environment-does-not-expand)
 \def\filecontentsForceExpansion#1#2#3{
   \global\let\ltxspecials\dospecials
   \gdef\dospecials{\ltxspecials
@@ -380,6 +561,55 @@ linecolor=red,backgroundcolor=red!25,bordercolor=red]{#1}}
 }
 \makeatother
 
+% ========================================================
+% Double-blind submission support:
+\newif\ifdoubleblind
+\ifnum\value{cstechrep@doubleblindtracker}=1
+  \doubleblindtrue
+  % Replace report metadata with standardized anonymous placeholders.
+  % This also anonymizes the generated self-reference and, thus, the
+  % citation advice in the title-page footer.
+  \cstechrepSetAuthorListTex{Anonymous Authors}
+  \cstechrepSetAuthorListBib{Anonymous Authors}
+  \cstechrepSetDepartment{Anonymous Affiliation}
+  \cstechrepSetInstitution{Anonymous Institution}
+  \cstechrepSetAddress{Anonymous Location}
+  % Ignore later attempts to restore identifying metadata.
+  \renewcommand{\cstechrepSetAuthorListTex}[1]{}
+  \renewcommand{\cstechrepSetAuthorListBib}[1]{}
+  \renewcommand{\cstechrepSetDepartment}[1]{}
+  \renewcommand{\cstechrepSetInstitution}[1]{}
+  \renewcommand{\cstechrepSetAddress}[1]{}
+  \makeatletter
+  % Replace author block with standardized anonymous placeholder
+  \renewcommand{\author}[1]{%
+    \gdef\@author{%
+      \IEEEauthorblockN{Anonymous Authors}%
+      \IEEEauthorblockA{\textit{Anonymous Affiliation}\\
+      Anonymous Location\\
+      Email: anonymous@example.com}%
+    }%
+  }
+  % Suppress thanks footnotes and running headers
+  \renewcommand{\thanks}[1]{}
+  \renewcommand{\markboth}[2]{}
+  % Strip PDF metadata
+  \AtBeginDocument{%
+    \hypersetup{%
+      pdfauthor={Anonymous},%
+      pdfsubject={},%
+      pdfkeywords={}%
+    }%
+  }%
+  \makeatother
+  % Convenience macro for conditional anonymization in document body
+  \newcommand{\anonymize}[2][Omitted for double-blind review]{#1}
+\else
+  \doubleblindfalse
+  \newcommand{\anonymize}[2][Omitted for double-blind review]{#2}
+\fi
+% ========================================================
+
 \title{\cstechrepTitleTex}
 
 \author{
@@ -390,9 +620,10 @@ linecolor=red,backgroundcolor=red!25,bordercolor=red]{#1}}
 \cstechrepAddress
 }}
 
-\IEEEspecialpapernotice{\cstechrepType: \cstechrepNumber,
+\IEEEspecialpapernotice{\cstechrepType: \cstechrepNumber, 
 \citemonth{selfref} \cstechrepYear}
 
+% subfigure captions with parentheses and footnotesize:
 \ifnum\value{cstechrep@subfigtracker}=1
   \typeout{cs-techrep class: load subfig package (use subfloat command).}
   \RequirePackage[caption=false,font=footnotesize]{subfig}
@@ -403,18 +634,32 @@ linecolor=red,backgroundcolor=red!25,bordercolor=red]{#1}}
   \captionsetup[subfigure]{labelformat=parens,font=footnotesize}
 \fi
 
+% Balance/level columns at the last page / in bibliography
+% DISCLAIMER: No solution is a 100%/perfect one!
+% Mainstream option: pbalance (see https://ctan.org/pkg/pbalance)
+% BUT: incompatible with arxiv automated process (!)
 \ifnum\value{cstechrep@pbalancetracker}=1
   \typeout{cs-techrep class: load pbalance package.}
   \RequirePackage{pbalance}
 \fi
+% Flushend => works with arxiv, but major incampatibility with lineno
+% (and, thus, also with mindflow et al.)
 \ifnum\value{cstechrep@flushendtracker}=1
   \typeout{cs-techrep class: load flushend package.}
   \RequirePackage{flushend}
 \fi
 
+% ========================================================
+% Packages that need to be loaded last:
 
-\RequirePackage[shortcuts]{extdash}
+% Allows to hyphenate a word that contains a dash:
+% https://stackoverflow.com/questions/2193307
+% /how-do-i-get-latex-to-hyphenate-a-word-that-contains-a-dash
+% Use \-/ for a breakable dash that does not prevent the remainer
+% of the word to be hyphenated.
+\RequirePackage[shortcuts]{extdash} 
+% ========================================================
 
+% Finally, we'll use \endinput to indicate that LaTeX can stop reading
+% this file. LaTeX will ignore anything after this line.
 \endinput
-%%
-%% End of file `cs-techrep.cls'.
