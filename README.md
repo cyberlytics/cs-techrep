@@ -11,7 +11,7 @@ The class ships lab-specific default metadata (author list, department, institut
 The class option `double-blind` (aliases: `doubleblind`, `anonymous`) replaces author and institution metadata with anonymous placeholders and provides `\anonymize` for inline redaction in review copies.
 
 
-DISCLAIMER: The cs-techrep class requires latex/pdflatex in combination with biblatex using a biber backend. This cs-techrep class does not support XeLaTeX or LuaTeX nor legacy bibtex or natbib.
+DISCLAIMER: The cs-techrep class is engine-agnostic: it works with pdfLaTeX, XeLaTeX, and LuaLaTeX. By default it uses biblatex with a biber backend (including the generated self-reference entry). The class option `bibtex` disables biblatex and lets authors use classic BibTeX with `\bibliographystyle`/`\bibliography`; in that mode the license and citation footer is composed from the metadata variables, so no self-reference entry is needed. The `bibtex` option is mutually exclusive with biblatex-specific commands such as `\addbibresource`, `\printbibliography`, or `\textcite`.
 
 If you just want to extend you LaTeX installation please download the [cs-techrep package from CTAN](https://ctan.org/pkg/cs-techrep) and follow the installation instructions.
 

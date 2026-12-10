@@ -5,12 +5,12 @@
 % !TeX spellcheck = en-US
 % LTeX: language=en-US
 % !TeX encoding = utf8
-% !TeX program = pdflatex
-% !BIB program = biblatex / biber
+% !TeX program = pdflatex / xelatex / lualatex
+% !BIB program = biber (default) / bibtex (class option `bibtex`)
 
 \NeedsTeXFormat{LaTeX2e}
 
-\ProvidesClass{cs-techrep}[2026/12/08 TechReps in CS and SWE v0.10.0]
+\ProvidesClass{cs-techrep}[2026/12/10 TechReps in CS and SWE v0.11.0]
 
 % Define marker counter for options (counter are global in latex):
 
@@ -19,6 +19,11 @@
 \newcounter{cstechrep@pbalancetracker}
 \newcounter{cstechrep@flushendtracker}
 \newcounter{cstechrep@doubleblindtracker}
+
+% Bibliography backend. The class defaults to biblatex/biber. The `bibtex`
+% class option disables biblatex so that authors can use classic BibTeX.
+\newif\ifcstechrepbiblatex
+\cstechrepbiblatextrue
 
 % Declare options:
 
@@ -51,6 +56,12 @@
 \DeclareOption{doubleblind}{\ExecuteOptions{double-blind}}
 \DeclareOption{anonymous}{\ExecuteOptions{double-blind}}
 
+% Classic BibTeX mode (no biblatex/biber):
+\DeclareOption{bibtex}{%
+  \cstechrepbiblatexfalse
+  \typeout{cs-techrep class: bibtex option is set (biblatex/biber disabled).}
+}
+
 % We'll pass any document class options along to the underlying class
 % (recommended IEEE options: conference,a4paper)
 \DeclareOption*{%
@@ -62,7 +73,25 @@
 
 % Instead of defining each and every little detail required to create a new
 % document class, you can base your class on an existing document class.
+% IEEEtran hard-codes the Type 1 families ptm/phv/pcr and calls
+% \normalfont\selectfont while the class is loaded. Under the Unicode engines
+% the TU encoding has no shapes for those families, which produces four
+% harmless "Font shape `TU/ptm/...' undefined" warnings before any class code
+% can install the OpenType fonts. Filter exactly those load-time warnings and
+% discard the accumulated substitution marker; later genuine substitutions are
+% reported as usual.
+\RequirePackage{iftex}
+\ifPDFTeX\else
+  \RequirePackage{silence}
+  \WarningFilter{latexfont}{Font shape `TU/ptm/}
+  \WarningFilter{latexfont}{Font shape `TU/phv/}
+  \WarningFilter{latexfont}{Font shape `TU/pcr/}
+\fi
 \LoadClass{IEEEtran}
+\ifPDFTeX\else
+  \DeactivateWarningFilters
+  \makeatletter\let\@defaultsubs\relax\makeatother
+\fi
 
 % This template has been tested with IEEEtran of 2015.
 
@@ -129,14 +158,26 @@
 % Hint by http://tex.stackexchange.com/a/321066/9075 -> enable "= as dashes
 \addto\extrasenglish{\languageshorthands{ngerman}\useshorthands{"}}
 
-% CM variant with scalable font
-% (to prevent "pdfTeX error (font expansion):
-% auto expansion is only possible with scalable")
-\RequirePackage{lmodern}
-% Times New Roman, because IEEE is based on Times (and not CM/lmodern),
-% however, package times is not a scalable font, thus, lmodern is required
-% additionally and must be loaded before times.
-\RequirePackage{times}
+% --------------------------------------------------
+% Font configuration: pdfTeX, XeTeX and LuaTeX
+% --------------------------------------------------
+% The IEEE/cs-techrep look is based on Times (not CM/lmodern). All branches
+% select a scalable Times-compatible family with extended glyph coverage and a
+% matching mathematical font. Because the text font is scalable, lmodern is no
+% longer required for microtype font expansion.
+\ifPDFTeX
+  % pdfTeX: Times-compatible Type 1 fonts.
+  \RequirePackage{tgtermes}
+  \RequirePackage{newtxmath}
+\else
+  % XeTeX / LuaTeX: OpenType fonts.
+  \RequirePackage{fontspec}
+  \setmainfont{TeX Gyre Termes}[Ligatures=TeX]
+  \setsansfont{TeX Gyre Heros}[Ligatures=TeX]
+  \setmonofont{TeX Gyre Cursor}[Ligatures=NoCommon]
+  \RequirePackage{unicode-math}
+  \setmathfont{TeX Gyre Termes Math}
+\fi
 
 % Links behave as they should. Enables "\url{...}" for URL typesettings.
 % Allow URL breaks also at a hyphen, even though it might be confusing:
@@ -160,33 +201,52 @@
 %\g@addto@macro\UrlSpecials{\do\/{\Url@twoslashes}}
 %\makeatother
 
-% use nicer font for code
-\RequirePackage[zerostyle=b,scaled=.75]{newtxtt}
+% use nicer font for code (pdfTeX only; the Unicode branch uses TeX Gyre Cursor)
+\ifPDFTeX
+  \RequirePackage[zerostyle=b,scaled=.75]{newtxtt}
+\fi
 
-% inputenc must be loaded before biblatex
-\RequirePackage[utf8]{inputenc}
+% inputenc and a forced T1 fontenc are pdfTeX conventions. Under XeLaTeX and
+% LuaLaTeX they would either conflict with fontspec or degrade output, so load
+% them only in the pdfTeX branch.
+\ifPDFTeX
+  % inputenc must be loaded before biblatex
+  \RequirePackage[utf8]{inputenc}
 
-% Has to be loaded AFTER any font packages.
-% See https://tex.stackexchange.com/a/2869/9075.
-\RequirePackage[T1]{fontenc}
+  % Has to be loaded AFTER any font packages.
+  % See https://tex.stackexchange.com/a/2869/9075.
+  \RequirePackage[T1]{fontenc}
+\fi
 
 
 % Character protrusion and font expansion.
 % See http://www.ctan.org/tex-archive/macros/latex/contrib/microtype/
-\RequirePackage[
-  babel=true, % Enable language-specific kerning
-  expansion=alltext,
-  protrusion=alltext-nott, % Ensure no changes at the edge of the listing.
-  nopatch=eqnum, % fix unable to apply patch eqnum
-  final % Always enable microtype, even if in draft mode.
-        % This helps finding bad boxes quickly. In the standard
-        % configuration, this template is always in the final mode, so
-        % this option only makes a difference if "pros" use the draft mode.
-]{microtype}
+% Font expansion is a pdfTeX feature; XeTeX rejects it outright and LuaTeX
+% supports only part of it. Select engine-compatible options so that the class
+% stays usable under all three engines.
+\ifPDFTeX
+  \RequirePackage[
+    babel=true, % Enable language-specific kerning
+    expansion=alltext,
+    protrusion=alltext-nott, % Ensure no changes at the edge of the listing.
+    nopatch=eqnum, % fix unable to apply patch eqnum
+    final % Always enable microtype, even if in draft mode.
+          % This helps finding bad boxes quickly. In the standard
+          % configuration, this template is always in the final mode, so
+          % this option only makes a difference if "pros" use the draft mode.
+  ]{microtype}
+\else
+  \RequirePackage{microtype}
+\fi
 
-% \texttt{test -- test} keeps the "--" as "--" 
+% \texttt{test -- test} keeps the "--" as "--"
 % (and does not convert it to an en dash)
-\DisableLigatures{encoding = T1, family = tt* }
+% The T1 encoding selector is specific to pdfTeX with fontenc; guard it so the
+% class stays usable under XeLaTeX and LuaLaTeX. The Unicode branch disables
+% the TeX ligatures directly in \setmonofont{...}[Ligatures=NoCommon].
+\ifPDFTeX
+  \DisableLigatures{encoding = T1, family = newtxtt }
+\fi
 
 \RequirePackage{graphicx}
 
@@ -313,6 +373,19 @@
 % Extended enumerate, such as \begin{compactenum}
 \RequirePackage[alwaysadjust]{paralist}
 
+% Enable hyperlinked author names in the case of \textcite
+% Source: https://tex.stackexchange.com/a/76075/9075
+% This patch targets a natbib macro that is only present when biblatex is
+% loaded with natbib=true. It is defined here, outside the backend
+% conditional, because its argument contains a literal \else token: if the
+% definition were part of the skipped (false) branch, TeX would mistake that
+% \else for the conditional's own \else and leave skip mode prematurely.
+\makeatletter
+\newcommand{\cstechrepNATpatch}{%
+  \patchcmd{\NAT@test}{\else \NAT@nm}{\else \NAT@hyper@{\NAT@nm}}{}{}}
+\makeatother
+
+\ifcstechrepbiblatex
 % Read: Is there a disadvantage to using natbib=true with biblatex?
 % https://tex.stackexchange.com/questions/149313
 % /is-there-a-disadvantage-to-using-natbib-true-with-biblatex
@@ -375,9 +448,8 @@
 % Enable hyperlinked author names in the case of \textcite
 % Source: https://tex.stackexchange.com/a/76075/9075
 % etoolbox is already required at the metadata layer; no second load needed.
-\makeatletter
-\patchcmd{\NAT@test}{\else \NAT@nm}{\else \NAT@hyper@{\NAT@nm}}{}{}
-\makeatother
+% The patch itself is defined above, outside the backend conditional.
+\cstechrepNATpatch
 
 \makeatletter
 \DeclareCiteCommand{\citemonth}
@@ -391,6 +463,36 @@
   {\multicitedelim}
   {\usebibmacro{postnote}}
 \makeatother
+
+% The citation advice in the title-page footer is driven by the generated
+% selfref entry.
+\newcommand{\cstechrepCitationNotice}{\fullcite{selfref}}
+
+\else
+% --------------------------------------------------
+% Classic BibTeX mode (class option `bibtex`): no biblatex.
+% --------------------------------------------------
+% The license/citation footer and the title notice are composed from the
+% metadata variables, so no bibliography package is required for them.
+\makeatletter
+\newcommand*\cstechrepMonthName{%
+  \ifx\cstechrepMonth\@empty
+  \else
+    \ifcase\numexpr\cstechrepMonth\relax
+      \or January\or February\or March\or April\or May\or June%
+      \or July\or August\or September\or October\or November\or December%
+      \else \cstechrepMonth\fi
+  \fi
+}
+\makeatother
+\newcommand{\citemonth}[1]{\cstechrepMonthName}
+\newcommand{\cstechrepCitationNotice}{%
+  \cstechrepAuthorListBib.
+  \cstechrepTitleTex.
+  \textit{\cstechrepType} \cstechrepNumber,
+  \cstechrepInstitution, \cstechrepAddress.
+  \cstechrepMonthName\ \cstechrepYear}
+\fi
 
 %% Enable nice TODO comments
 \RequirePackage[colorinlistoftodos,prependcaption,textsize=tiny]{todonotes}
@@ -454,8 +556,11 @@ linecolor=red,backgroundcolor=red!25,bordercolor=red]{#1}}
 \defineshorthand{"`}{\openautoquote}
 \defineshorthand{"'}{\closeautoquote}
 
-% amsmath must be loaded before cleveref
-\RequirePackage{amsmath,amssymb,amsfonts}
+% amsmath must be loaded before cleveref.
+% Do NOT load amssymb/amsfonts here: newtxmath (pdfTeX) and unicode-math
+% (XeTeX/LuaTeX) already provide the AMS symbols, and loading the legacy
+% packages afterwards raises "Command already defined" errors.
+\RequirePackage{amsmath}
 
 % Extensions for references inside the document (\cref{fig:sample}, ...)
 % Enable usage \cref{...} and \Cref{...} instead of \ref:
@@ -512,9 +617,12 @@ linecolor=red,backgroundcolor=red!25,bordercolor=red]{#1}}
 \makeatother
 
 % Enable copy and paste of text from the PDF
-% Only required for pdflatex. It "just works" in the case of lualatex.
-\input glyphtounicode
-\pdfgentounicode=1
+% Only required for pdfLaTeX; XeLaTeX and LuaLaTeX provide Unicode output
+% natively. The primitive \pdfgentounicode only exists in pdfTeX, so guard it.
+\ifdefined\pdfgentounicode
+  \input glyphtounicode
+  \pdfgentounicode=1
+\fi
 
 \RequirePackage{lscape}
 \RequirePackage{pdflscape}
@@ -540,7 +648,7 @@ linecolor=red,backgroundcolor=red!25,bordercolor=red]{#1}}
     This work is licensed under a \doclicenseLongNameRef{}
     (\doclicenseNameRef{}) license.}
     % Citation advice:
-    \\Please cite as: \fullcite{selfref}.
+    \\Please cite as: \cstechrepCitationNotice.
   \end{minipage}
   }
 }

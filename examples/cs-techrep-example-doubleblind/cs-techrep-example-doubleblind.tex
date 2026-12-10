@@ -2,7 +2,7 @@
 \documentclass[conference,a4paper,flushend,double-blind]{cs-techrep} % Optional: flushend or pbalance
 % Double-blind mode anonymizes the author block, affiliation, self-reference,
 % and PDF metadata. Synonyms: double-blind, doubleblind, anonymous.
-\pdfoutput=1 % pdflatex hint for arxiv.org (within first 5 lines)
+\ifdefined\pdfoutput\pdfoutput=1\fi % pdfLaTeX hint for arxiv.org (within first 5 lines)
 
 % Class cs-techrep.cls loads biblatex / biber with predefined options
 \addbibresource{embedded.bib}       % its content is declared below, embedded within this tex-file
@@ -171,7 +171,7 @@ Be cautious not to adopt an oversimplified interpretation of the TechRep term.\}
 
 It is recommended to use a grammar tool, e.\,g., the LanguageTool \cite{languagetool} browser plugin in combination with Overleaf \cite{overleaf}.
 %
-The \texttt{cs-techrep.cls} is intended for \faWarning{} \texttt{pdflatex} plus \texttt{biblatex}\;/\;\texttt{biber} as TeX stack.
+The \texttt{cs-techrep.cls} is engine-agnostic: it compiles with \texttt{pdflatex}, \texttt{xelatex}, and \texttt{lualatex}. By default it uses \texttt{biblatex}\;/\;\texttt{biber}; the class option \texttt{bibtex} enables classic \texttt{BibTeX}.
 
 \lipsum[22]
 

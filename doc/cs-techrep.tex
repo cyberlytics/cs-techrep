@@ -11,15 +11,16 @@
   Technical Reports in Computer Science and Software Engineering}
 \author{Christoph P.\ Neumann\\
   \href{mailto:cyberpetaneuron@gmail.com}{\texttt{cyberpetaneuron@gmail.com}}}
-\date{Version 0.10.0 (2026-12-08)}
+\date{Version 0.11.0 (2026-12-10)}
 \maketitle
 
 \begin{abstract}
   The \textsf{cs-techrep} class provides a convenient environment for writing
   technical reports in computer science and software engineering. The style
-  is adopted from IEEE. The class requires pdf\LaTeX{} together with
-  \textsf{biblatex} and \textsf{biber}; it does not support Xe\LaTeX{},
-  Lua\LaTeX{}, classic \textsf{BibTeX}, or \textsf{natbib}.
+  is adopted from IEEE. The class is engine-agnostic: it compiles with
+  pdf\LaTeX{}, Xe\LaTeX{}, and Lua\LaTeX{}. By default it configures
+  \textsf{biblatex} with the \textsf{biber} backend; the class option
+  \texttt{bibtex} instead enables classic \textsf{BibTeX} workflows.
 \end{abstract}
 
 \tableofcontents
@@ -62,8 +63,9 @@ inside a \TeX\ installation. Adapt it to your environment and rerun
 The archive \path{cs-techrep-example-ctan.zip} contains a complete,
 self-contained example. Unzip it and compile
 \path{cs-techrep-example-ctan.tex} to see the class in action. Further
-examples (IMRaD structure, double-blind review) are available in the source
-repository.
+examples are available in the source repository: IMRaD and double-blind
+reports, plus a full engine $\times$ bibliography-backend matrix
+(\texttt{cs-techrep-example-imrad-\{pdftex,xetex,luatex\}-\{bibtex,biblatexbiber\}}).
 
 A minimal document looks like this:
 
@@ -123,6 +125,12 @@ Compile the document with
   $ pdflatex report
   $ pdflatex report
 \end{verbatim}
+
+The same source compiles under \texttt{xelatex} or \texttt{lualatex} as well;
+the class selects the engine-specific font and encoding setup, so the
+document source itself is unchanged. With the \texttt{bibtex} class option,
+replace \texttt{biber} by \texttt{bibtex} and use
+|\bibliographystyle|/|\bibliography| instead of |\printbibliography|.
 
 \emph{Important:} the class ships lab-specific placeholder metadata, for
 example the author \texttt{Vorname1 Nachname1} and the title
@@ -295,7 +303,7 @@ so no additional configuration is required.
 
 \section{Citation style}
 
-The class loads \textsf{biblatex} with \texttt{backend=biber},
+By default the class loads \textsf{biblatex} with \texttt{backend=biber},
 \texttt{citestyle=numeric-comp}, and \texttt{bibstyle=numeric}. Compressed
 citations therefore appear as ``[1-3]''. This differs slightly from the IARIA
 convention ``[1]-[3]''; if you need the exact IARIA form, use the
@@ -304,6 +312,18 @@ convention ``[1]-[3]''; if you need the exact IARIA form, use the
 Use |\addbibresource| for your bibliography databases. At the end of the
 document, add the option |notcategory=selfref| to |\printbibliography| so
 that the self-reference does not appear in the reference list.
+
+\subsection{Classic BibTeX mode}
+
+Pass the class option \texttt{bibtex} to disable the built-in
+\textsf{biblatex} configuration. The class then loads no bibliography package
+and you select the style and databases yourself, for example
+|\bibliographystyle{IEEEtran}| and |\bibliography{references}|. In this mode
+the suggested citation in the first-page footer is composed from the report
+metadata instead of a generated |selfref.bib| entry, and \textsf{biblatex}
+commands such as |\addbibresource|, |\printbibliography|, or |\textcite| are
+unavailable. The option is independent of the engine; the shipped examples
+cover pdf\LaTeX{}, Xe\LaTeX{}, and Lua\LaTeX{} with both backends.
 
 \section{Requirements}
 
@@ -314,9 +334,9 @@ installation.
 \item \textsf{IEEEtran}
 \item \textsf{acronym}
 \item \textsf{afterpage}
-\item \textsf{amsfonts}, \textsf{amsmath}, \textsf{amssymb}
+\item \textsf{amsmath}
 \item \textsf{babel}
-\item \textsf{biblatex}
+\item \textsf{biblatex} (unless the |bibtex| class option is used)
 \item \textsf{ccicons}
 \item \textsf{cleveref}
 \item \textsf{csquotes}
@@ -326,35 +346,50 @@ installation.
 \item \textsf{extdash}
 \item \textsf{floatrow}
 \item \textsf{flushend} (only with the |flushend| option)
-\item \textsf{fontenc}
+\item \textsf{fontenc} (only with pdf\LaTeX)
+\item \textsf{fontspec} (only with Xe\LaTeX{} or Lua\LaTeX)
 \item \textsf{graphicx}
 \item \textsf{hypcap}
 \item \textsf{hyperref}
-\item \textsf{inputenc}
+\item \textsf{iftex}
+\item \textsf{inputenc} (only with pdf\LaTeX)
 \item \textsf{lipsum}
 \item \textsf{listings}
-\item \textsf{lmodern}
 \item \textsf{lscape}
 \item \textsf{microtype}
-\item \textsf{newtxtt}
+\item \textsf{newtxmath} (only with pdf\LaTeX)
+\item \textsf{newtxtt} (only with pdf\LaTeX)
 \item \textsf{orcidlink}
 \item \textsf{paralist}
 \item \textsf{pbalance} (only with the |pbalance| option)
 \item \textsf{pdflscape}
 \item \textsf{relsize}
+\item \textsf{silence} (only with Xe\LaTeX{} or Lua\LaTeX)
 \item \textsf{siunitx}
 \item \textsf{stfloats}
 \item \textsf{subcaption} (only with the |subcaption| option)
 \item \textsf{subfig} (only with the |subfig| option)
 \item \textsf{tabularx}
 \item \textsf{tcolorbox}
-\item \textsf{times}
+\item \textsf{tgtermes} (only with pdf\LaTeX)
 \item \textsf{todonotes}
+\item \textsf{unicode-math} (only with Xe\LaTeX{} or Lua\LaTeX)
 \item \textsf{upquote}
 \item \textsf{url}
 \item \textsf{xcolor}
 \item \textsf{xspace}
 \end{itemize}
+
+The class selects scalable, Times-compatible fonts on every supported engine.
+With pdf\LaTeX{} it loads \textsf{tgtermes} (TeX Gyre Termes) and
+\textsf{newtxmath}; with Xe\LaTeX{} and Lua\LaTeX{} it selects the OpenType
+families TeX Gyre Termes, TeX Gyre Heros, and TeX Gyre Cursor via
+\textsf{fontspec}, together with TeX Gyre Termes Math via
+\textsf{unicode-math}. No manual font setup is required.
+
+If your installation reports missing font maps for these families, refresh the
+font map database once (MiKTeX: \texttt{initexmf --mkmaps}; TeX~Live:
+\texttt{updmap-sys}).
 
 The bundled example templates additionally use \textsf{fontawesome},
 \textsf{forest}, and \textsf{xurl}; these are not required by the class

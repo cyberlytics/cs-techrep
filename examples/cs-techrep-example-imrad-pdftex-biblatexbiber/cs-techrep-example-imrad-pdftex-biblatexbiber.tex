@@ -1,10 +1,34 @@
+\ifdefined\pdfoutput\pdfoutput=1\fi % pdflatex hint for arxiv.org (within first 5 lines)
 \PassOptionsToPackage{type=CC,modifier=by,version=4.0}{doclicense}
-\documentclass[conference,a4paper,flushend]{cs-techrep} % Optional: flushend or pbalance
-\pdfoutput=1 % pdflatex hint for arxiv.org (within first 5 lines)
+\PassOptionsToPackage{cmyk,table}{xcolor}
 
-% Class cs-techrep.cls loads biblatex / biber with predefined options
-\addbibresource{embedded.bib}       % its content is declared below, embedded within this tex-file
-\addbibresource{cpn_all_all.bib}    % includes all previous CyberLytics@OTH-AW technical reports
+% !TeX spellcheck = en-US
+% LTeX: language=en-US
+% !TeX encoding = utf8
+% !TeX program = pdflatex
+% !BIB program = biber
+
+% cs-techrep.cls is engine-agnostic and selects the font stack per engine.
+% The following settings are exemplary for a pdflatex + biblatex/biber stack.
+% Other stacks (xelatex, lualatex) must adopt them by their own means.
+% Encoding packages are loaded before \documentclass so that packages loaded
+% by the class (for example csquotes) see the correct input encoding.
+\RequirePackage{iftex}
+\ifPDFTeX
+  \RequirePackage[utf8]{inputenc}
+  \RequirePackage[T1]{fontenc}
+\fi
+
+\documentclass[conference,a4paper,flushend]{cs-techrep} % Optional: flushend or pbalance
+
+% cs-techrep.cls loads biblatex with the biber backend and predefined options.
+% This example only registers its resources with \addbibresource and prints
+% them with \printbibliography at the end of the body.
+
+\addbibresource{embedded.bib}    % its content is declared below, embedded within this tex-file
+\addbibresource{cpn_all_all.bib} % includes all previous CyberLytics@OTH-AW technical reports
+
+
 
 % ======================================================================
 % EDIT THESE:
@@ -32,13 +56,14 @@
 % en-UK  =           [british] /[ukenglish] (+ [australian]) <OXFORD>
 % For cs-techrep (like ACM), the recommended english variant is en-US!
 
-% DO NOT DELETE AND DO NOT MODIDY THIS:
+% cs-techrep generates selfref.bib for its biblatex-based license/citation
+% footer. Provide the entry here; it is excluded from the printed bibliography.
 \filecontentsForceExpansion|[] % force command expansion inside a filecontents* environment
 \begin{filecontents*}[overwrite]{selfref.bib}
     @TECHREPORT{selfref,
         author = {|cstechrepAuthorListBib},
         title  = {\cstechrepTitleBib},
-        institution = {\cstechrepInstitution, \cstechrepDepartment},
+        institution = {|cstechrepInstitution, |cstechrepDepartment},
         type   = {|cstechrepType},
         number = {|cstechrepNumber},
         year   = {|cstechrepYear},
@@ -169,7 +194,8 @@ Be cautious not to adopt an oversimplified interpretation of the TechRep term.\}
 
 It is recommended to use a grammar tool, e.\,g., the LanguageTool \cite{languagetool} browser plugin in combination with Overleaf \cite{overleaf}.
 %
-The \texttt{cs-techrep.cls} is intended for \faWarning{} \texttt{pdflatex} plus \texttt{biblatex}\;/\;\texttt{biber} as TeX stack.
+This example uses the default biblatex/biber stack of \texttt{cs-techrep.cls};
+the class is built with pdfLaTeX.
 
 \lipsum[22]
 
@@ -191,7 +217,6 @@ The remainder of the paper is organized as follows: In Section~II, …
 
 \{\,\faWarning{} For beginners: you must NOT leave the bibliography blank. Add appropriate references to your related work.\}\\
 \{\,\faWarning{} Recommendation: bibliographic \textsmaller{@ONLINE} entries should have an \texttt{urldate} property as access date.\}
-% ======== References =========
 \printbibliography[notcategory=selfref]
 
 \end{document}

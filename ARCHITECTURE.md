@@ -5,7 +5,7 @@
 | Document | `ARCHITECTURE.md` |
 | Project | `CSTR_template/cs-techrep` |
 | Status | Initial baseline |
-| Last updated | 2026-12-08 |
+| Last updated | 2026-12-10 |
 | Companion document | [REQUIREMENTS.md](REQUIREMENTS.md) |
 
 > This document describes the **solution space**: how the package is built and why.
@@ -34,7 +34,7 @@
                               |  base class |  |  archive  |
                               +-------------+  +-----------+
 
-  TeX toolchain: pdfTeX-family engine + biber-backed bibliography processing
+  TeX toolchain: pdfLaTeX, XeLaTeX, or LuaLaTeX + biber-backed bibliography processing
 ```
 
 ### External actors and systems
@@ -84,20 +84,20 @@ cs-techrep/
 
 | Block | Responsibility |
 | :--- | :--- |
-| Option markers | Global counters record `subfig`, `subcaption`, `pbalance`, `flushend`, `double-blind`. |
+| Option markers | Global counters record `subfig`, `subcaption`, `pbalance`, `flushend`, `double-blind`; a boolean records whether the default bibliography backend (`biblatex`) is enabled. |
 | Option declarations | Declares package-specific options, ignores `onecolumn`, forwards unknown options to `IEEEtran`. |
 | Base class | Loads `IEEEtran`. |
 | Metadata variables | Defines the ten report variables and their setters, then supplies defaults. |
-| Typography and language | Babel (`ngerman`, `main=english`), `lmodern` before `times`, `upquote`, URL breaking, `newtxtt`, input/output encoding. |
-| Microtypography | `microtype` in final mode, ligature control for typewriter text. |
+| Typography and language | Babel (`ngerman`, `main=english`), engine-dependent font selection (`tgtermes` + `newtxmath`, or TeX Gyre Termes/Heros/Cursor + TeX Gyre Termes Math), `upquote`, URL breaking, `newtxtt` (pdfTeX only), input/output encoding (pdfTeX only). |
+| Microtypography | `microtype` in final mode (pdfTeX options), ligature control for typewriter text (pdfTeX only). |
 | Scientific authoring | `graphicx`, `ccicons`, `diagbox`, `xcolor`, `relsize`, `acronym`, `listings`, `tabularx`, rule aliases, `paralist`. |
-| Bibliography | `biblatex` with numeric compressed citations, biber backend, self-reference category. |
+| Bibliography | Default: `biblatex` with numeric compressed citations, biber backend, and a self-reference category. The `bibtex` class option disables it and leaves style and databases to the author. |
 | TODO notes | `todonotes` and the `\TODO` wrapper. |
 | Captions and floats | `caption`/`floatrow` placement, caption separator patch, `stfloats` with footnotes below floats. |
 | Units and references | `siunitx` with German locale, `hyperref`, `hypcap`, `cleveref`, `csquotes`. |
-| Math and symbols | `amsmath`/`amssymb`/`amsfonts`, `\powerset` via MnSymbol. |
+| Math and symbols | `amsmath` (AMS symbols come from `newtxmath` or `unicode-math`), `\powerset` via MnSymbol. |
 | License and citation | `doclicense` configuration and the first-page footer. |
-| PDF text extraction | `glyphtounicode` and `\pdfgentounicode=1`. |
+| PDF text extraction | `glyphtounicode` and `\pdfgentounicode=1` (guarded; only defined under pdfTeX). |
 | Landscape and helpers | `lscape`, `pdflscape`, `afterpage`, `\filecontentsForceExpansion`, `\eg`, `\ie`, `\hydash`. |
 | Title and notice | Applies the metadata variables to the title, author block, and special paper notice. |
 | Anonymous review | Replaces author and institution metadata, the author block, the self-reference, and PDF metadata, and defines `\anonymize`. |
@@ -141,10 +141,18 @@ Authored as `ltxdoc`, converted into `cs-techrep.dtx` by `makedtx`, and typeset 
 | `cs-techrep-example-ctan` | Submission-like report shipped to CTAN. |
 | `cs-techrep-example-doubleblind` | Demonstrates anonymous review with the `double-blind` option. |
 | `cs-techrep-example-imrad` | Fast acceptance check for the common IMRAD structure. |
+| `cs-techrep-example-imrad-pdftex-bibtex` | IMRAD report; pdfLaTeX + classic BibTeX (`bibtex` class option). |
+| `cs-techrep-example-imrad-xetex-bibtex` | IMRAD report; XeLaTeX + classic BibTeX (`bibtex` class option). |
+| `cs-techrep-example-imrad-luatex-bibtex` | IMRAD report; LuaLaTeX + classic BibTeX (`bibtex` class option). |
+| `cs-techrep-example-imrad-pdftex-biblatexbiber` | IMRAD report; pdfLaTeX + default biblatex/biber stack. |
+| `cs-techrep-example-imrad-xetex-biblatexbiber` | IMRAD report; XeLaTeX + default biblatex/biber stack. |
+| `cs-techrep-example-imrad-luatex-biblatexbiber` | IMRAD report; LuaLaTeX + default biblatex/biber stack. |
 | `cs-techrep-example-labrep-functional-requirements` | Requirements-oriented lab report. |
 | `cs-techrep-example-labrep-technical-design` | Design-oriented lab report. |
 | `cs-techrep-example-mwe` | Minimal working example. |
 | `cs-techrep-example-testbed` | Experimentation and evaluation report. |
+
+The six engine/backend-specific IMRAD projects form a full cross-product matrix. They are the executable proof that the class is engine-agnostic and that either bibliography workflow works under every engine.
 
 Each example carries its own copy of `cs-techrep.cls`. The canonical class lives in `src/`; examples are synchronized with `src/_cpn_copyIntoExamplesFolder_cls.cmd`. Never edit an example copy as the source of truth.
 
@@ -158,13 +166,15 @@ Each example carries its own copy of `cs-techrep.cls`. The canonical class lives
 | :--- | :--- | :--- |
 | Base class | `IEEEtran` | Two-column layout, author block, base typography. |
 | Language | `babel` (`ngerman`, `main=english`) | Language-dependent typography and generated text. |
-| Typography | `lmodern` | Scalable base font; loaded before `times`. |
-| Typography | `times` | Times-like text font for the IEEE look. |
-| Typography | `microtype` | Protrusion and expansion; always in final mode. |
+| Typography (pdfTeX) | `tgtermes` | Scalable TeX Gyre Termes text font. |
+| Typography (pdfTeX) | `newtxmath` | Times-compatible mathematical fonts. |
+| Typography (XeTeX/LuaTeX) | `fontspec`, `unicode-math` | OpenType TeX Gyre Termes/Heros/Cursor and TeX Gyre Termes Math. |
+| Engine detection | `iftex` | Chooses the font and encoding branch. |
+| Typography | `microtype` | Protrusion and expansion; always in final mode (pdfTeX options). |
 | Typography | `relsize` | Relative size commands such as `\textsmaller`. |
-| Typography | `newtxtt` | Typewriter font for code. |
-| Encoding | `inputenc` (`utf8`) | UTF-8 source input. |
-| Encoding | `fontenc` (`T1`) | T1 output encoding. |
+| Typography (pdfTeX) | `newtxtt` | Typewriter font for code. |
+| Encoding (pdfTeX) | `inputenc` (`utf8`) | UTF-8 source input. |
+| Encoding (pdfTeX) | `fontenc` (`T1`) | T1 output encoding. |
 | Graphics | `graphicx` | Figure inclusion. |
 | Graphics | `ccicons` | Creative Commons icons. |
 | Tables | `diagbox` | Diagonal lines in table cells. |
@@ -173,7 +183,8 @@ Each example carries its own copy of `cs-techrep.cls`. The canonical class lives
 | Structure | `acronym` | Acronym declarations and lists. |
 | Structure | `paralist` | Compact lists. |
 | Code | `listings` | Code and data listings, including a custom JSON language. |
-| Bibliography | `biblatex` | Citation and reference formatting; biber backend. |
+| Bibliography (default) | `biblatex` | Citation and reference formatting; biber backend. |
+| Bibliography (`bibtex` option) | none | The class loads no bibliography package; the author uses standard BibTeX and the metadata-based footer. |
 | Notes | `todonotes` | TODO notes; wrapped by `\TODO`. |
 | Captions | `caption` | Caption look and feel. |
 | Floats | `floatrow` | Caption placement (table above, figure below). |
@@ -184,7 +195,7 @@ Each example carries its own copy of `cs-techrep.cls`. The canonical class lives
 | Links | `url` | URL typesetting and breaking. |
 | References | `cleveref` | Typed cross-references. |
 | Quotations | `csquotes` | Context-aware quotation marks. |
-| Math | `amsmath`, `amssymb`, `amsfonts` | Mathematical typesetting. |
+| Math | `amsmath` | Mathematical typesetting; AMS symbols come from `newtxmath` or `unicode-math`. |
 | Symbols | MnSymbol (font setup) | `\powerset`. |
 | Identity | `orcidlink` | ORCID icons. |
 | License | `doclicense` | License icon, name, and URL. |
@@ -339,15 +350,15 @@ cs-techrep.zip
 
 **Rationale.** The suggested citation must be typographically identical to a reference-list entry. Reusing the bibliography engine guarantees that. The category keeps the report out of its own reference list.
 
-**Consequence.** `selfref.bib` is mandatory at build time and is generated by the examples from the metadata. `\filecontentsForceExpansion` exists solely to make that generation work.
+**Consequence.** In the default mode `selfref.bib` is mandatory at build time and is generated by the examples from the metadata. `\filecontentsForceExpansion` exists solely to make that generation work. In `bibtex` mode no self-reference entry is generated; `\cstechrepCitationNotice` composes the same citation from the metadata variables instead.
 
 ### ADR-004 — Opinionated bibliography configuration
 
-**Decision.** Configure `biblatex`/biber inside the class with numeric compressed citations and report-appropriate name limits.
+**Decision.** Configure `biblatex`/biber inside the class with numeric compressed citations and report-appropriate name limits. Offer a `bibtex` class option that suppresses that configuration and leaves the bibliography workflow to the author.
 
-**Rationale.** Technical reports need a working default, not a menu. Authors should not have to assemble a bibliography preamble.
+**Rationale.** Technical reports need a working default, not a menu. Authors should not have to assemble a bibliography preamble. Some authors and institutions nevertheless mandate classic BibTeX, so a single opt-in switch avoids forcing them to abandon the class and reimplement its report layout.
 
-**Consequence.** The package is tied to the pdfTeX-plus-biber toolchain. This is documented and is consistent with the full-featured IARIA package, not with `iaria-lite`.
+**Consequence.** The default remains tied to `biblatex`/biber, but not to an engine: it compiles under pdfLaTeX, XeLaTeX, and LuaLaTeX. With `bibtex` the class loads no bibliography package; `\citemonth` and `\cstechrepCitationNotice` fall back to metadata-based definitions, and biblatex-only commands such as `\addbibresource` and `\printbibliography` are unavailable. This differs from `iaria-lite`, which loads `iaria` in `bibtex` mode and leaves the bibliography stack entirely to the document.
 
 ### ADR-005 — Make license and citation advice first-class output
 
@@ -373,13 +384,13 @@ cs-techrep.zip
 
 **Consequence.** `listings` is part of the supported surface. Changes to the listing style are user-visible and should be documented.
 
-### ADR-008 — Accept pdfTeX-only Unicode extraction
+### ADR-008 — Guard pdfTeX-only Unicode extraction
 
-**Decision.** Use `glyphtounicode` and `\pdfgentounicode=1` for copy-and-paste support.
+**Decision.** Use `glyphtounicode` and `\pdfgentounicode=1` for copy-and-paste support, guarded by `\ifdefined\pdfgentounicode`.
 
-**Rationale.** The package already targets the pdfTeX toolchain. Correct text extraction is worth a toolchain-specific line.
+**Rationale.** Correct text extraction is worth a toolchain-specific line, and the primitive exists only in pdfTeX. XeLaTeX and LuaLaTeX provide Unicode output natively, so the block is simply skipped there.
 
-**Consequence.** The class is not portable to other engines. That is an accepted limitation, not a defect.
+**Consequence.** The class remains compilable under all three engines; only the extraction block is pdfTeX-specific.
 
 ### ADR-009 — Examples carry a copy of the class
 
@@ -389,27 +400,35 @@ cs-techrep.zip
 
 **Consequence.** Class edits must be propagated to every example. The copy script and acceptance build are the guard.
 
+### ADR-010 — Select scalable Times-compatible fonts with matching math
+
+**Decision.** Load `tgtermes` + `newtxmath` under pdfTeX, and `fontspec` + `unicode-math` with TeX Gyre Termes, TeX Gyre Heros, TeX Gyre Cursor, and TeX Gyre Termes Math otherwise. Wrap `\LoadClass{IEEEtran}` in narrowly scoped `silence` filters and reset `\@defaultsubs` afterwards.
+
+**Rationale.** The legacy `times` package is Type 1 only and silently degrades to Latin Modern under the Unicode engines. TeX Gyre Termes is its modern scalable successor with extended glyph coverage and matching math, so one design serves all engines. IEEEtran hard-codes `ptm`/`phv`/`pcr` and calls `\normalfont\selectfont` during class loading, so four `TU/ptm/...` warnings are unavoidable before class code can run; the filters cover exactly those shapes and are deactivated immediately after `\LoadClass`.
+
+**Consequence.** `lmodern` is no longer loaded. `amsmath` remains, but `amssymb`/`amsfonts` must not be loaded afterwards because `newtxmath` and `unicode-math` already provide the AMS symbols. `newtxtt`, `inputenc`, `fontenc`, and the pdfTeX `microtype` options are now inside pdfTeX branches.
+
 ## 8. Cross-package synchronization
 
 | Concern | `iaria` | `iaria-lite` | `cs-techrep` |
 | :--- | :--- | :--- | :--- |
-| Base class | `IEEEtran` | `IEEEtran` | `IEEEtran` |
-| IARIA layout deviations | Yes | Yes | Partly (shared caption/float patterns) |
+| Base class | `IEEEtran` | `IEEEtran` (via `iaria`) | `IEEEtran` |
+| IARIA layout deviations | Yes | Inherited | Partly (shared caption/float patterns) |
 | IARIA citation style | Yes | No | No |
-| Bibliography backend | Fixed `biblatex`/biber | Author's choice | `biblatex`/biber |
-| Caption/float configuration | Yes | Yes | Yes |
-| Optional subfigure/balancing | Yes | Yes | Yes |
-| Anonymous review | Yes | Yes | Yes |
+| Bibliography backend | Fixed `biblatex`/biber | `bibtex` mode forced by the wrapper; author supplies the stack | Default `biblatex`/biber; opt-in classic BibTeX via `bibtex` option |
+| Caption/float configuration | Yes | Inherited | Yes |
+| Optional subfigure/balancing | Yes | Inherited | Yes |
+| Anonymous review | Yes | Inherited | Yes |
 | Metadata variable layer | No | No | Yes |
 | License/citation footer | No | No | Yes |
 
-**Shared-change rule.** A change to option parsing, base-class interaction, caption/float configuration, subfigure handling, or balancing support must be evaluated in all three packages.
+**Shared-change rule.** A change to option parsing, base-class interaction, caption/float configuration, subfigure handling, balancing support, or the anonymous-review layer belongs in `iaria` and reaches `iaria-lite` automatically; the `iaria-lite` examples only need their class copies refreshed. Such a change must still be evaluated for `cs-techrep`.
 
 ## 9. Known gaps and risks
 
 | Item | Detail | Impact |
 | :--- | :--- | :--- |
-| Shared layout drift | Caption, float, subfigure, and balancing code is duplicated across the three packages. | A fix in one package can be missed in the others. The sync matrix is the guard. |
+| Shared layout drift | Caption, float, subfigure, and balancing code is duplicated between `iaria`/`iaria-lite` and `cs-techrep`. | A fix in one family can be missed in the other. The sync matrix is the guard. |
 | Example drift | Examples hold copies of the class. | A forgotten copy step ships stale examples. The root copy script now works and is the guard. |
 
 ### Resolved
@@ -419,7 +438,8 @@ cs-techrep.zip
 | Corrupt root copy script | Replaced with the working `src/_cpn_copyIntoExamplesFolder_cls.cmd`. |
 | Default report number depends on an unset year | `\cstechrepYear` now defaults to `\the\year`, so the default number expands to `TR-<current year>-99`. |
 | Duplicate package load | The second `etoolbox` load was removed; the metadata layer loads it once. |
-| `\usepackage` inside the class | `amsmath`/`amssymb`/`amsfonts` are now loaded with `\RequirePackage`. |
+| `\usepackage` inside the class | `amsmath` is now loaded with `\RequirePackage`; `amssymb`/`amsfonts` were removed because `newtxmath` supplies the symbols. |
+| Class required pdfLaTeX and the legacy `times`/`lmodern` stack | Font selection is engine-dependent (`tgtermes`+`newtxmath`, or OpenType TeX Gyre Termes/Heros/Cursor + Termes Math); `lmodern`, `amssymb`, and `amsfonts` were removed; encoding, `newtxtt`, `microtype` options, and Unicode extraction are guarded. Verified under pdfLaTeX, XeLaTeX, and LuaLaTeX. |
 | Documentation copy-paste errors | The Templates section now names the `cs-techrep` distribution and the duplicate `hyperref` entry was removed. |
 | Institutional defaults in the class | Called out explicitly in `README.md`. |
 | Stale root class copy | The root `cs-techrep.cls` now matches `src/cs-techrep.cls`. |
@@ -436,12 +456,34 @@ make compile
 # 2. Build the CTAN archive.
 make dist
 
-# 3. Compile the fast acceptance example.
+# 3. Compile the fast acceptance example with the default backend.
 cd examples/cs-techrep-example-imrad
 pdflatex -interaction=nonstopmode -halt-on-error cs-techrep-example-imrad.tex
 biber cs-techrep-example-imrad
 pdflatex -interaction=nonstopmode -halt-on-error cs-techrep-example-imrad.tex
 pdflatex -interaction=nonstopmode -halt-on-error cs-techrep-example-imrad.tex
+
+# 4. Repeat the last three engine runs with xelatex and lualatex.
+xelatex -interaction=nonstopmode -halt-on-error cs-techrep-example-imrad.tex
+biber cs-techrep-example-imrad
+xelatex -interaction=nonstopmode -halt-on-error cs-techrep-example-imrad.tex
+lualatex -interaction=nonstopmode -halt-on-error cs-techrep-example-imrad.tex
+biber cs-techrep-example-imrad
+lualatex -interaction=nonstopmode -halt-on-error cs-techrep-example-imrad.tex
+
+# 5. Compile one engine/backend project of each kind, e.g.:
+cd ../cs-techrep-example-imrad-xetex-biblatexbiber
+xelatex -interaction=nonstopmode -halt-on-error cs-techrep-example-imrad-xetex-biblatexbiber.tex
+biber cs-techrep-example-imrad-xetex-biblatexbiber
+xelatex -interaction=nonstopmode -halt-on-error cs-techrep-example-imrad-xetex-biblatexbiber.tex
+
+cd ../cs-techrep-example-imrad-luatex-bibtex
+lualatex -interaction=nonstopmode -halt-on-error cs-techrep-example-imrad-luatex-bibtex.tex
+bibtex cs-techrep-example-imrad-luatex-bibtex
+lualatex -interaction=nonstopmode -halt-on-error cs-techrep-example-imrad-luatex-bibtex.tex
+lualatex -interaction=nonstopmode -halt-on-error cs-techrep-example-imrad-luatex-bibtex.tex
 ```
 
-Then compile the lab-report and testbed examples, and inspect each `.log` for unresolved references, missing glyphs, and package warnings. Because the class depends on `selfref.bib`, confirm that the example generated it before the first bibliography run. The Windows wrappers under `examples/` provide the same sequence for local use.
+The six `cs-techrep-example-imrad-{pdftex,xetex,luatex}-{bibtex,biblatexbiber}` projects are the canonical engine × backend matrix; run all six to prove agnosticism.
+
+Then compile the lab-report and testbed examples, and inspect each `.log` for unresolved references, missing glyphs, font warnings, and package warnings. In the default backend mode the class depends on `selfref.bib`, so confirm that the example generated it before the first bibliography run; the `bibtex` projects must instead show a metadata-composed footer and no `selfref` entry. The Windows wrappers under `examples/` provide the same sequence for local use. A `pdffonts` spot check should show TeX Gyre Termes/Cursor and, under pdfLaTeX, the `newtxmath` fonts.

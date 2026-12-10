@@ -1,8 +1,10 @@
 \PassOptionsToPackage{type=CC,modifier=by,version=4.0}{doclicense}
 \documentclass[conference,a4paper,flushend]{cs-techrep} % Optional: flushend or pbalance
-\pdfoutput=1 % pdflatex hint for arxiv.org (within first 5 lines)
+\ifdefined\pdfoutput\pdfoutput=1\fi % pdfLaTeX hint for arxiv.org (within first 5 lines)
 
-% Class cs-techrep.cls loads biblatex / biber with predefined options
+% Class cs-techrep.cls is engine-agnostic: it works with pdflatex, xelatex, and lualatex.
+% By default it loads biblatex / biber with predefined options; the class option
+% `bibtex` disables biblatex and enables classic BibTeX with \bibliographystyle/\bibliography.
 \addbibresource{embedded.bib}       % its content is declared below, embedded within this tex-file
 \addbibresource{cpn_all_all.bib}    % includes all previous CyberLytics@OTH-AW technical reports
 

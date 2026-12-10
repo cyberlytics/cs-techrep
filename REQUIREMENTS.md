@@ -5,7 +5,7 @@
 | Document | `REQUIREMENTS.md` |
 | Project | `CSTR_template/cs-techrep` |
 | Status | Initial baseline |
-| Last updated | 2026-12-08 |
+| Last updated | 2026-12-10 |
 | Companion document | [ARCHITECTURE.md](ARCHITECTURE.md) |
 
 > This document describes the **problem space**: what the package must achieve and why.
@@ -63,6 +63,7 @@ The package must provide a reusable document class for technical reports.
 - A new report can be created by selecting the class and supplying the options used by the reference examples.
 - The class produces a two-column PDF in the expected IEEE-like style.
 - The class reports its own name, version, and release date in the document log.
+- Text and mathematics use a scalable, Times-compatible typeface with extended glyph coverage and a matching mathematical typeface under every supported engine.
 
 ### FR-02 — Report metadata model (M)
 
@@ -115,10 +116,11 @@ The report must be representable as an entry in its own reference data, so that 
 - The build can generate a self-reference entry from the report metadata.
 - The self-reference is excluded from the ordinary reference list unless the author requests it.
 - A missing self-reference produces a clear, actionable error rather than a silently wrong citation.
+- In the classic BibTeX workflow the self-reference is not required, because the suggested citation is composed directly from the report metadata.
 
 ### FR-07 — Bibliography support (M)
 
-The class must provide a working bibliography configuration suitable for technical reports.
+The class must provide a working bibliography configuration suitable for technical reports, with an opt-in path for classic BibTeX workflows.
 
 **Acceptance criteria**
 
@@ -126,6 +128,7 @@ The class must provide a working bibliography configuration suitable for technic
 - Citations and the reference list compile without manual style configuration.
 - Numeric citation order is stable and reproducible.
 - Reference metadata such as URLs, DOIs, and access dates is rendered.
+- A class option selects a classic BibTeX workflow instead of the default backend; in that mode the author supplies the bibliography style and database explicitly, and the suggested citation is still composed from the report metadata.
 
 ### FR-08 — Language support (S)
 
@@ -248,7 +251,7 @@ The PDF should keep working hyperlinks, meaningful metadata, selectable text, an
 | ID | Constraint |
 | :--- | :--- |
 | C-01 | The layout is IEEE-like, not an official IEEE template. It must not be presented as IEEE conformance. |
-| C-02 | Only one production toolchain is supported; it is the one exercised by the reference examples. |
+| C-02 | The class supports the pdfLaTeX, XeLaTeX, and LuaLaTeX engines. Its default bibliography backend is fixed by the class; an opt-in class option additionally enables classic BibTeX workflows so that authors who cannot use the default backend are not forced to abandon the class. |
 | C-03 | The report number is assigned externally. The class must not invent or validate a real report number. |
 | C-04 | Default institutional identity may ship with the class, but must never prevent another institution from using it. |
 | C-05 | The package is distributed through CTAN and must follow CTAN's metadata, licensing, and archive conventions. |
@@ -261,13 +264,16 @@ The PDF should keep working hyperlinks, meaningful metadata, selectable text, an
 - English is the default language; German support is expected for local reports.
 - A self-reference entry is always required at build time, even when the author does not cite the report.
 - Whether a one-column variant should be offered is an open question; the current scope is two-column only.
+- The same typographic identity is preserved across the supported engines, so a report looks the same regardless of the engine used to build it.
 
 ## 8. Verification approach
 
 | Check | Applies to |
 | :--- | :--- |
 | Compile every shipped example and confirm zero errors. | FR-01, FR-11, NFR-01 |
+| Compile the fast acceptance example with pdfLaTeX, XeLaTeX, and LuaLaTeX and confirm zero errors. | FR-01, NFR-01 |
 | Inspect the log for unresolved references, missing glyphs, and package warnings. | FR-01, NFR-01 |
+| Inspect the embedded fonts of the engine-specific outputs and confirm the Times-compatible text and math families. | FR-01, NFR-01 |
 | Change every metadata field and confirm it appears in the title block, notice, and citation. | FR-02, FR-04, FR-05, FR-06 |
 | Compile with German selected and inspect language-dependent output. | FR-08 |
 | Compile a report with code, tables, figures, acronyms, units, and TODO notes. | FR-09, FR-10 |
@@ -279,7 +285,7 @@ The PDF should keep working hyperlinks, meaningful metadata, selectable text, an
 
 | Requirement group | Architecture section |
 | :--- | :--- |
-| FR-01 | Class component |
+| FR-01 | Class component; font configuration |
 | FR-02, FR-03, FR-04 | Metadata variable layer; title and notice block |
 | FR-05, FR-06 | License and self-reference subsystem |
 | FR-07 | Bibliography subsystem |

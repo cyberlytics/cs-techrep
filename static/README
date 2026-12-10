@@ -1,5 +1,5 @@
               -----------------------------
-              Version 0.10.0 of the cs-techrep class
+              Version 0.11.0 of the cs-techrep class
                   Christoph P. Neumann
               -----------------------------
 
@@ -17,6 +17,19 @@ The latest version of this license is in
   http://www.latex-project.org/lppl.txt
 and version 1.3c or later is part of all distributions of LaTeX
 version 2008/05/04 or later.
+
+
+Requirements
+------------
+
+The class compiles with pdflatex, xelatex, and lualatex. By default it uses the
+biblatex/biber bibliography stack; the class option "bibtex" disables it and
+supports classic BibTeX with \bibliographystyle and \bibliography. Fonts are
+selected per engine: with pdflatex it uses tgtermes and newtxmath; with xelatex
+or lualatex it uses fontspec and unicode-math with the TeX Gyre Termes, Heros,
+Cursor, and Termes Math fonts. All of these are part of a current TeX Live or
+MiKTeX installation. If pdflatex reports missing font maps, refresh the map
+database once (MiKTeX: "initexmf --mkmaps"; TeX Live: "updmap-sys").
 
 
 Installation
